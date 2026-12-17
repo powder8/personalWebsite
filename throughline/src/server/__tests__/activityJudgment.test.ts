@@ -62,7 +62,8 @@ test('"this looks like a race" is flagged only when the provider did NOT already
 let client: PGlite;
 let db: ReturnType<typeof drizzle<typeof schema>>;
 const A = '99999999-9999-4999-8999-999999999999';
-const at = (d: string) => new Date(`${d}T12:00:00.000Z`);
+/** Days ago from now: the judge only looks back 90 days, so fixed dates would age out. */
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000);
 
 before(async () => {
   client = new PGlite();
@@ -73,9 +74,9 @@ before(async () => {
   await db.insert(athletes).values({ id: A, fullName: 'Judged', email: 'judged@e.com', timezone: 'UTC' });
   await db.insert(activities).values([
     // Logged as a RUN but the numbers say bike (30 km/h, 88 rpm).
-    { athleteId: A, sport: 'run', name: 'Morning Run', startTime: at('2026-09-18'), distanceMeters: 38900, durationSeconds: 4633, avgHr: 138, cadence: 88 },
+    { athleteId: A, sport: 'run', name: 'Morning Run', startTime: daysAgo(2), distanceMeters: 38900, durationSeconds: 4633, avgHr: 138, cadence: 88 },
     // A genuine run.
-    { athleteId: A, sport: 'run', name: 'Easy 5', startTime: at('2026-09-17'), distanceMeters: 8000, durationSeconds: 2700, avgHr: 145, cadence: 172 },
+    { athleteId: A, sport: 'run', name: 'Easy 5', startTime: daysAgo(3), distanceMeters: 8000, durationSeconds: 2700, avgHr: 145, cadence: 172 },
   ]);
 });
 after(async () => { await client.close(); });

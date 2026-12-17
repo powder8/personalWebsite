@@ -459,6 +459,15 @@ export const activities = pgTable(
     // changes `sport` itself — it's compared against the provider mapping so we
     // can see where they disagree before trusting it. Null = not yet judged.
     judgment: jsonb('judgment'),
+    // Per-second data (activity_streams): 'ok' stored, 'none' the provider has
+    // none (manual entry, treadmill without sensors), 'error' a fetch failed.
+    // Null = not tried yet; the backfill picks those up newest first.
+    streamsStatus: text('streams_status'),
+    streamsCheckedAt: timestamp('streams_checked_at', { withTimezone: true }),
+    // Derived from the streams (engine/streams/metrics.ts): best efforts,
+    // HR and power histograms, efficiency. Small, so progress pages read it
+    // without loading the streams themselves.
+    streamMetrics: jsonb('stream_metrics'),
     sourceRef: text('source_ref'), // provider activity id
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1087,4 +1096,26 @@ export const pushSubscriptions = pgTable(
     lastOkAt: timestamp('last_ok_at', { withTimezone: true }),
   },
   (t) => [uniqueIndex('push_subscriptions_endpoint_uq').on(t.endpoint), index('push_subscriptions_athlete_idx').on(t.athleteId)],
+);
+
+// ---------------------------------------------------------------------------
+// Activity streams — per-second samples for one activity, stored column-wise
+// (see engine/streams/types.ts). One row per activity; large, so read only on
+// the workout page and when recomputing metrics.
+// ---------------------------------------------------------------------------
+export const activityStreams = pgTable(
+  'activity_streams',
+  {
+    activityId: uuid('activity_id')
+      .primaryKey()
+      .references(() => activities.id, { onDelete: 'cascade' }),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    source: text('source').notNull(), // 'strava' | 'garmin'
+    sampleCount: integer('sample_count').notNull(),
+    data: jsonb('data').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('activity_streams_athlete_idx').on(t.athleteId)],
 );

@@ -6,6 +6,9 @@ import { activities, athletes } from '@/db/schema';
 import { fmtDistance, fmtSpeed, asUnits, type Units } from '@/lib/units';
 import { Card } from '@/components/ui';
 import { RouteMap } from '@/components/RouteMap';
+import { WorkoutDataSection } from '@/components/WorkoutDataSection';
+import { getWorkoutData } from '@/server/workoutData';
+import { athleteToday } from '@/server/athleteToday';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +62,7 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
 
   const [ath] = await db.select({ units: athletes.units }).from(athletes).where(eq(athletes.id, id)).limit(1);
   const units: Units = asUnits(ath?.units);
+  const workout = await getWorkoutData(db, id, act, await athleteToday(id));
   const day = act.startTime.toISOString().slice(0, 10);
   const sport = act.sport;
   const dist = act.distanceMeters ?? 0;
@@ -107,6 +111,8 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
           </div>
         )}
       </div>
+
+      <WorkoutDataSection data={workout} sport={act.sport} units={units} />
 
       {act.mapPolyline && (
         <Card title="Route">

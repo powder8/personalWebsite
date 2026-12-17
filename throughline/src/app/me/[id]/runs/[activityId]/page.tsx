@@ -6,6 +6,9 @@ import { activities, shoes, athletes } from '@/db/schema';
 import { fmtPace, fmtDistance, asUnits, type Units } from '@/lib/units';
 import { Card } from '@/components/ui';
 import { RouteMap } from '@/components/RouteMap';
+import { WorkoutDataSection } from '@/components/WorkoutDataSection';
+import { getWorkoutData } from '@/server/workoutData';
+import { athleteToday } from '@/server/athleteToday';
 import { RunDebriefCard } from '@/components/RunDebriefCard';
 import { RunFeedbackPrompt } from '@/components/RunFeedbackPrompt';
 import { getRunDebrief, getRunFeedbackReport } from '@/server/runDebrief';
@@ -79,6 +82,7 @@ export default async function RunDetailPage({
   const day = run.startTime.toISOString().slice(0, 10);
   const debrief = await getRunDebrief(id, activityId);
   const feedbackReport = await getRunFeedbackReport(id, activityId);
+  const workout = await getWorkoutData(db, id, run, await athleteToday(id));
   const gap = gapFromSplits(run.splits as GapSplit[] | null);
   const miles = run.distanceMeters != null ? run.distanceMeters / MI : null;
 
@@ -135,6 +139,9 @@ export default async function RunDetailPage({
 
       {/* Coach's debrief */}
       {debrief && <RunDebriefCard debrief={debrief} units={units} />}
+
+      {/* Second-by-second data: records set, charts, zones. */}
+      <WorkoutDataSection data={workout} sport="run" units={units} />
 
       {/* Athlete's own read */}
       <RunFeedbackPrompt athleteId={id} activityId={activityId} existing={feedbackReport} />
