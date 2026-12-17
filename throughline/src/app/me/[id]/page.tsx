@@ -17,6 +17,8 @@ import { getAdaptationState, easeBackDirectives } from '@/server/adaptation';
 import { decideNextStep } from '@/server/nextStepLogic';
 import { ConsistencyStrip } from '@/components/ConsistencyStrip';
 import { getConsistency } from '@/server/consistency';
+import { getRecordsSummary } from '@/server/records';
+import { RecordsCard } from '@/components/RecordsCard';
 import { RunFeedbackCard } from '@/components/RunFeedbackCard';
 import { getLatestRunFeedback } from '@/server/runFeedback';
 import { RunDebriefCard } from '@/components/RunDebriefCard';
@@ -127,7 +129,7 @@ export default async function PortalPage({
   const portal = await getAthletePortal(id);
   if (!portal) notFound();
 
-  const [hasAnchorRaw, adaptation, consistency, latestRun, calendar, crossTraining, latestOther, recoveryFallback, injury, disciplines, goalProgress, pushDevices] = await Promise.all([
+  const [hasAnchorRaw, adaptation, consistency, latestRun, calendar, crossTraining, latestOther, recoveryFallback, injury, disciplines, goalProgress, pushDevices, recordsSummary] = await Promise.all([
     getAthleteVdot(db, id),
     getAdaptationState(id, portal.today),
     getConsistency(id, portal.today),
@@ -140,6 +142,7 @@ export default async function PortalPage({
     getAthleteDisciplines(db, id),
     getGoalProgress(id, portal.today),
     countSubscriptions(db, id).catch(() => 0),
+    getRecordsSummary(db, id, portal.today).catch(() => null),
   ]);
   const recovery = health?.recovery ?? recoveryFallback!;
   const body = health?.body ?? null;
@@ -443,6 +446,8 @@ export default async function PortalPage({
           )}
         </>
       )}
+
+      {recordsSummary && <RecordsCard athleteId={athlete.id} summary={recordsSummary} />}
 
       {consistency?.show && <ConsistencyStrip stats={consistency} multiSport={disciplines.count > 1} />}
 

@@ -15,6 +15,7 @@ import { getProvider } from '@/providers';
 import { stravaEnv } from '@/providers/strava/env';
 import { athleteIdForStravaOwner, fetchAndIngestActivityById } from '@/server/strava';
 import { ensureAutoFtp } from '@/server/autoFtp';
+import { fetchStreamsForSourceRef } from '@/server/activityStreams';
 import { athleteToday } from '@/server/athleteToday';
 
 export const runtime = 'nodejs';
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
   const db = await getDb();
   let handled = 0;
   const touched = new Set<string>();
+  const newStreams: { athleteId: string; sourceRef: string }[] = [];
   for (const item of inbound) {
     const e = item.payload as { object_id?: number; aspect_type?: string };
     if (e.aspect_type === 'delete') continue; // we keep history; ignore deletes for now
@@ -58,6 +60,7 @@ export async function POST(req: Request) {
       await fetchAndIngestActivityById(db, athleteId, e.object_id);
       handled++;
       touched.add(athleteId);
+      newStreams.push({ athleteId, sourceRef: `strava:${e.object_id}` });
     } catch {
       /* swallow: respond 200 so Strava doesn't disable the endpoint */
     }
@@ -66,6 +69,14 @@ export async function POST(req: Request) {
   // after the response (Strava wants a fast 200); throttled inside.
   if (touched.size) {
     after(async () => {
+      // Per-second data first: the workout page and records need it.
+      for (const n of newStreams) {
+        try {
+          await fetchStreamsForSourceRef(db, n.athleteId, n.sourceRef);
+        } catch {
+          /* best-effort: the backfill retries untried activities */
+        }
+      }
       for (const athleteId of touched) {
         try {
           await ensureAutoFtp(db, athleteId, { today: await athleteToday(athleteId) });

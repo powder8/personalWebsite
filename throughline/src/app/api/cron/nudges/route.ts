@@ -11,6 +11,7 @@ import { createHash, timingSafeEqual } from 'crypto';
 import { runNudges } from '@/server/nudges';
 import { runMonitor } from '@/server/monitor';
 import { sealLegacyTokens } from '@/server/connectedAccountTokens';
+import { backfillAllStreams } from '@/server/activityStreams';
 import { getDb } from '@/db';
 import { publicErrorMessage } from '@/lib/publicError';
 
@@ -46,7 +47,9 @@ export async function GET(req: Request) {
     const tokensSealed = dryRun ? 0 : await sealLegacyTokens(await getDb()).catch(() => 0);
     const monitor = await runMonitor({ dryRun });
     const nudges = await runNudges({ dryRun, now });
-    return NextResponse.json({ ok: true, dryRun, monitor, nudges, tokensSealed });
+    // Fill in per-second data for older workouts, within Strava's rate limits.
+    const streams = dryRun ? null : await backfillAllStreams(await getDb()).catch(() => null);
+    return NextResponse.json({ ok: true, dryRun, monitor, nudges, tokensSealed, streams });
   } catch (e) {
     return NextResponse.json({ error: publicErrorMessage(e, 'Failed.') }, { status: 500 });
   }
