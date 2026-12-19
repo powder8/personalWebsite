@@ -9,8 +9,10 @@ import { AchievementBadges } from '@/components/AchievementBadges';
 import type { WorkoutData } from '@/server/workoutData';
 import type { Units } from '@/lib/units';
 
-export function WorkoutDataSection({ data, sport, units }: { data: WorkoutData; sport: string; units: Units }) {
+/** `withReport`: the workout report above already covers heart-rate drift. */
+export function WorkoutDataSection({ data, sport, units, withReport = false }: { data: WorkoutData; sport: string; units: Units; withReport?: boolean }) {
   const m = data.metrics;
+  const drift = withReport ? null : (m?.decouplingPct ?? null);
   return (
     <>
       <AchievementBadges items={data.achievements} />
@@ -35,7 +37,7 @@ export function WorkoutDataSection({ data, sport, units }: { data: WorkoutData; 
           </div>
         </Card>
       )}
-      {m && (m.normalizedPower || m.decouplingPct != null) && (
+      {m && (m.normalizedPower || drift != null) && (
         <Card title="Effort">
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
             {m.normalizedPower != null && (
@@ -50,16 +52,16 @@ export function WorkoutDataSection({ data, sport, units }: { data: WorkoutData; 
                 <dd className="text-lg font-semibold tabular-nums text-white">{(m.normalizedPower / m.avgPower).toFixed(2)}</dd>
               </div>
             )}
-            {m.decouplingPct != null && (
+            {drift != null && (
               <div>
                 <dt className="text-slate-500">Heart-rate drift</dt>
-                <dd className="text-lg font-semibold tabular-nums text-white">{m.decouplingPct.toFixed(1)}%</dd>
+                <dd className="text-lg font-semibold tabular-nums text-white">{drift.toFixed(1)}%</dd>
               </div>
             )}
           </dl>
-          {m.decouplingPct != null && (
+          {drift != null && (
             <p className="mt-3 text-xs text-slate-500">
-              {m.decouplingPct < 5
+              {drift < 5
                 ? 'Your heart rate held steady against your output into the second half: a sign of good aerobic endurance.'
                 : 'Your heart rate rose against your output in the second half. Under 5% on long steady sessions is the usual mark of solid endurance.'}
             </p>

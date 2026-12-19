@@ -72,7 +72,7 @@ export function RunFeedbackPrompt({
           </span>
         )}
       </div>
-      <p className="mt-1 text-xs text-slate-400">Tell your coach what the data can’t see, it shapes the debrief above.</p>
+      <p className="mt-1 text-xs text-slate-400">Tell your coach what the data can’t see, and the evaluation above takes it into account.</p>
 
       <div className="mt-3 flex gap-2">
         {FEELS.map((f) => (

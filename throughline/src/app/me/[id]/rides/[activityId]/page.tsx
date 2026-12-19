@@ -7,12 +7,18 @@ import { fmtDistance, fmtSpeed, asUnits, type Units } from '@/lib/units';
 import { Card } from '@/components/ui';
 import { RouteMap } from '@/components/RouteMap';
 import { WorkoutDataSection } from '@/components/WorkoutDataSection';
+import { RunDebriefCard } from '@/components/RunDebriefCard';
+import { WorkoutReportView } from '@/components/WorkoutReport';
+import { getSessionDebrief } from '@/server/sessionDebrief';
+import type { SessionSport } from '@/server/latestSessionLogic';
 import { getWorkoutData } from '@/server/workoutData';
+import { computeWorkoutReport, narrateWorkoutReport } from '@/server/workoutReport';
 import { athleteToday } from '@/server/athleteToday';
 
 export const dynamic = 'force-dynamic';
 
 const FT_PER_M = 3.280839895;
+const DEBRIEF_SPORTS = new Set<string>(['bike', 'swim', 'strength']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOUN: Record<string, string> = { bike: 'Ride', swim: 'Swim', strength: 'Strength session' };
@@ -65,6 +71,15 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
   const workout = await getWorkoutData(db, id, act, await athleteToday(id));
   const day = act.startTime.toISOString().slice(0, 10);
   const sport = act.sport;
+  const report = await computeWorkoutReport(db, id, act, workout);
+  // The short debrief covers sessions with no per-second data.
+  const debrief =
+    !report && DEBRIEF_SPORTS.has(sport)
+      ? await getSessionDebrief(db, id, {
+          activityId: act.id, sport: sport as SessionSport, name: act.name, day, daysAgo: 0, distanceMeters: act.distanceMeters,
+          durationSeconds: act.durationSeconds, elevationGainMeters: act.elevationGainMeters, avgHr: act.avgHr, maxHr: act.maxHr,
+        }, units)
+      : null;
   const dist = act.distanceMeters ?? 0;
   const dur = act.durationSeconds ?? 0;
 
@@ -112,7 +127,16 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
         )}
       </div>
 
-      <WorkoutDataSection data={workout} sport={act.sport} units={units} />
+      {report ? (
+        <WorkoutReportView report={report} coach={narrateWorkoutReport(db, id, act.id, report)} sport={sport} units={units}>
+          <WorkoutDataSection data={workout} sport={sport} units={units} withReport />
+        </WorkoutReportView>
+      ) : (
+        <>
+          {debrief && <RunDebriefCard debrief={debrief} sport={sport as SessionSport} units={units} />}
+          <WorkoutDataSection data={workout} sport={sport} units={units} />
+        </>
+      )}
 
       {act.mapPolyline && (
         <Card title="Route">

@@ -24,6 +24,9 @@ import { getLatestRunFeedback } from '@/server/runFeedback';
 import { RunDebriefCard } from '@/components/RunDebriefCard';
 import { SessionSummaryCard } from '@/components/SessionSummaryCard';
 import { getLatestNonRunSession } from '@/server/latestSession';
+import { Suspense } from 'react';
+import { LatestReportCard } from '@/components/WorkoutReport';
+import { getLatestReport } from '@/server/workoutReport';
 import { getSessionDebrief } from '@/server/sessionDebrief';
 import { getRunDebrief } from '@/server/runDebrief';
 import { RecoveryCard } from '@/components/RecoveryCard';
@@ -365,6 +368,9 @@ export default async function PortalPage({
     timeZone: 'UTC',
   });
 
+  // Shared by the Today and Progress cards; both stream, so neither holds up the page.
+  const latestReport = getLatestReport(db, id, today);
+
   const todayPanel = (
     <>
       {/* The one thing to do now, with the specific workout. A triathlete with
@@ -411,6 +417,11 @@ export default async function PortalPage({
         <RecoveryAdjustment athleteId={id} day={today} active={recoveryAdjustments} />
       </div>
 
+      {/* A fresh workout report is the reason to open the app after training. */}
+      <Suspense fallback={null}>
+        <LatestReportCard athleteId={athlete.id} latest={latestReport} compact />
+      </Suspense>
+
       {/* Where the goal stands, in one line; the full read is on Progress. */}
       {(triGoalTracker || goalTracker || bikeGoalTracker) && (
         <a
@@ -430,6 +441,9 @@ export default async function PortalPage({
   const progressPanel = (
     <>
       <div id="progress" className="scroll-mt-20" />
+      <Suspense fallback={null}>
+        <LatestReportCard athleteId={athlete.id} latest={latestReport} />
+      </Suspense>
       {/* A triathlete's combined tracker supersedes the rest. Otherwise run and
           bike goals coexist under one coordinating header. */}
       {triGoalTracker ? (

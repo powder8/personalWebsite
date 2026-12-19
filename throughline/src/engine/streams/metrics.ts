@@ -51,11 +51,11 @@ export interface StreamMetrics {
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 /** Seconds each sample stands for (time until the next, capped at a pause). */
-function weights(t: number[]): number[] {
+export function weights(t: number[]): number[] {
   return t.map((x, i) => (i + 1 < t.length ? Math.min(MAX_DT, Math.max(0, t[i + 1] - x)) : 0));
 }
 
-function moving(s: Streams, wt: number[]): boolean[] {
+export function moving(s: Streams, wt: number[]): boolean[] {
   return s.t.map((_, i) => (s.mov ? s.mov[i] === 1 : s.v ? s.v[i] > 0.5 : wt[i] > 0));
 }
 
@@ -69,7 +69,7 @@ function histogram(values: number[], wt: number[], include: boolean[], bucket: n
   return h;
 }
 
-function weightedMean(values: number[], wt: number[], include: boolean[], min = 1): number | undefined {
+export function weightedMean(values: number[], wt: number[], include: boolean[], min = 1): number | undefined {
   let a = 0;
   let b = 0;
   for (let i = 0; i < values.length; i++) {
@@ -81,7 +81,7 @@ function weightedMean(values: number[], wt: number[], include: boolean[], min = 
 }
 
 /** Resample to 1 Hz by holding the last value (gaps longer than a pause become 0). */
-function perSecond(t: number[], x: number[]): number[] {
+export function perSecond(t: number[], x: number[]): number[] {
   const end = t[t.length - 1];
   const out = new Array<number>(Math.max(0, Math.floor(end) + 1)).fill(0);
   for (let i = 0; i < t.length; i++) {

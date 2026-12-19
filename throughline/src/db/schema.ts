@@ -1031,6 +1031,29 @@ export const runDebriefs = pgTable(
   (t) => [uniqueIndex('run_debriefs_activity_uq').on(t.activityId)],
 );
 
+/**
+ * The coach's wording of a workout report (engine/report). The numbers are
+ * computed on every view; only the prose is stored, keyed by a hash of the
+ * facts it was written from, so it is rewritten only when those change.
+ */
+export const workoutReports = pgTable(
+  'workout_reports',
+  {
+    activityId: uuid('activity_id')
+      .primaryKey()
+      .references(() => activities.id, { onDelete: 'cascade' }),
+    athleteId: uuid('athlete_id')
+      .notNull()
+      .references(() => athletes.id, { onDelete: 'cascade' }),
+    signature: text('signature'), // null until the coach has written it
+    narration: jsonb('narration'), // ReportNarration
+    model: text('model'),
+    notifiedAt: timestamp('notified_at', { withTimezone: true }), // "your report is ready" sent once
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('workout_reports_athlete_idx').on(t.athleteId)],
+);
+
 // ---------------------------------------------------------------------------
 // Rate limiting — one row per allowed request, counted in a sliding window.
 // Postgres-backed so the limit holds across serverless instances.

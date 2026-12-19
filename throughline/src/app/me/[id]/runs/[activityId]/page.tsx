@@ -7,7 +7,9 @@ import { fmtPace, fmtDistance, asUnits, type Units } from '@/lib/units';
 import { Card } from '@/components/ui';
 import { RouteMap } from '@/components/RouteMap';
 import { WorkoutDataSection } from '@/components/WorkoutDataSection';
+import { WorkoutReportView } from '@/components/WorkoutReport';
 import { getWorkoutData } from '@/server/workoutData';
+import { computeWorkoutReport, narrateWorkoutReport } from '@/server/workoutReport';
 import { athleteToday } from '@/server/athleteToday';
 import { RunDebriefCard } from '@/components/RunDebriefCard';
 import { RunFeedbackPrompt } from '@/components/RunFeedbackPrompt';
@@ -80,9 +82,11 @@ export default async function RunDetailPage({
   const [ath] = await db.select({ units: athletes.units }).from(athletes).where(eq(athletes.id, id)).limit(1);
   const units = asUnits(ath?.units);
   const day = run.startTime.toISOString().slice(0, 10);
-  const debrief = await getRunDebrief(id, activityId);
   const feedbackReport = await getRunFeedbackReport(id, activityId);
   const workout = await getWorkoutData(db, id, run, await athleteToday(id));
+  const report = await computeWorkoutReport(db, id, run, workout);
+  // The short debrief covers runs with no per-second data.
+  const debrief = report ? null : await getRunDebrief(id, activityId);
   const gap = gapFromSplits(run.splits as GapSplit[] | null);
   const miles = run.distanceMeters != null ? run.distanceMeters / MI : null;
 
@@ -140,8 +144,14 @@ export default async function RunDetailPage({
       {/* Coach's debrief */}
       {debrief && <RunDebriefCard debrief={debrief} units={units} />}
 
-      {/* Second-by-second data: records set, charts, zones. */}
-      <WorkoutDataSection data={workout} sport="run" units={units} />
+      {/* The full report, with the second-by-second charts inside it. */}
+      {report ? (
+        <WorkoutReportView report={report} coach={narrateWorkoutReport(db, id, run.id, report)} sport="run" units={units}>
+          <WorkoutDataSection data={workout} sport="run" units={units} withReport />
+        </WorkoutReportView>
+      ) : (
+        <WorkoutDataSection data={workout} sport="run" units={units} />
+      )}
 
       {/* Athlete's own read */}
       <RunFeedbackPrompt athleteId={id} activityId={activityId} existing={feedbackReport} />

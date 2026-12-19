@@ -105,7 +105,7 @@ export function EnableNotifications({ athleteId, publicKey }: { athleteId: strin
       ) : state === 'off' ? (
         <>
           <p className="text-sm text-slate-600">
-            Get a notification when your recovery signals suggest illness or fatigue, and whenever your plan adjusts.
+            Get a notification when a workout report is ready, when your recovery signals suggest illness or fatigue, and whenever your plan adjusts.
           </p>
           <button type="button" onClick={enable} disabled={busy} className={`${pill} bg-white text-[#0a0a0b] hover:bg-slate-800`}>
             {busy ? 'Turning on…' : 'Turn on notifications'}
