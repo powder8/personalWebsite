@@ -16,6 +16,7 @@ import { stravaEnv } from '@/providers/strava/env';
 import { athleteIdForStravaOwner, fetchAndIngestActivityById } from '@/server/strava';
 import { ensureAutoFtp } from '@/server/autoFtp';
 import { fetchStreamsForSourceRef } from '@/server/activityStreams';
+import { reportNewActivity } from '@/server/workoutReport';
 import { athleteToday } from '@/server/athleteToday';
 
 export const runtime = 'nodejs';
@@ -73,8 +74,10 @@ export async function POST(req: Request) {
       for (const n of newStreams) {
         try {
           await fetchStreamsForSourceRef(db, n.athleteId, n.sourceRef);
+          // Then the report, so it's already written when the athlete opens it.
+          await reportNewActivity(db, n.athleteId, n.sourceRef);
         } catch {
-          /* best-effort: the backfill retries untried activities */
+          /* best-effort: the backfill retries untried activities, and the page builds the report on view */
         }
       }
       for (const athleteId of touched) {
