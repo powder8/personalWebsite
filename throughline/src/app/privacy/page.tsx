@@ -6,7 +6,7 @@
  */
 export const metadata = { title: 'Privacy Policy. Throughline' };
 
-const UPDATED = 'October 17, 2026';
+const UPDATED = 'December 21, 2026';
 const CONTACT = 'powder8@gmail.com';
 
 export default function PrivacyPage() {
@@ -156,10 +156,40 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="Theory test sync" id="theory-test">
+        <p>
+          The free driving theory test course at{' '}
+          <a href="https://badoo.net/theory-test/" className="text-lime-300 underline">
+            badoo.net/theory-test
+          </a>{' '}
+          uses Throughline&apos;s Google sign-in to sync study progress across devices. Signing in is optional: without
+          it, progress stays only in your browser and nothing is sent to us.
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <b className="text-white">What we store:</b> your name and email address from Google, and your study progress
+            (which questions you answered and when, whether you got them right, your quiz and mock test scores, and which
+            lessons you read). We store it in the same database as Throughline, described above.
+          </li>
+          <li>
+            <b className="text-white">Why:</b> only to give you back your progress on another device. We don&apos;t use it
+            for anything else, and we never share it with advertisers.
+          </li>
+          <li>
+            <b className="text-white">Not a coaching account:</b> signing in from the course doesn&apos;t create a
+            Throughline athlete profile or give us any health or training data.
+          </li>
+          <li>
+            <b className="text-white">Your control:</b> on the course&apos;s Account page you can download your progress,
+            delete your synced progress, or delete your sign-in record and everything stored with it.
+          </li>
+        </ul>
+      </Section>
+
       <Section title="Cookies">
         <p>
           We use one sign-in cookie to keep you signed in, and short-lived cookies that protect the connect flows for
-          Strava, Whoop, and Garmin. We don&apos;t use advertising or tracking cookies.
+          Strava, Whoop, and Garmin, and for the theory test sign-in. We don&apos;t use advertising or tracking cookies.
         </p>
       </Section>
 
@@ -188,9 +218,9 @@ export default function PrivacyPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10">
+    <section id={id} className="mt-10 scroll-mt-20">
       <h2 className="text-lg font-semibold text-white">{title}</h2>
       <div className="mt-3 text-[15px] leading-relaxed">{children}</div>
     </section>

@@ -8,6 +8,7 @@
 import type { NextAuthConfig } from 'next-auth';
 import Google from 'next-auth/providers/google';
 import Resend from 'next-auth/providers/resend';
+import { learnerMayVisit } from '@/lib/theory';
 
 /** True once auth is configured for this environment (prod Neon + a secret). */
 export function authConfigured(): boolean {
@@ -63,6 +64,11 @@ const PUBLIC_PREFIXES = [
   '/api/webhooks',
   '/api/inngest',
   '/api/cron',
+  // Theory test sync (badoo.net/theory-test). The sign-in page and the progress
+  // API check the session themselves: the API answers CORS preflights (sent
+  // with no cookies) and returns 401 JSON rather than a sign-in redirect.
+  '/theory',
+  '/api/theory/',
   // PWA surface: the browser fetches these WITHOUT a session (the manifest at
   // install time, the worker script on registration, the offline fallback with
   // no network). Gating them 307s to /signin and silently breaks installability.
@@ -121,6 +127,12 @@ export const authConfig = {
       // see is enforced at the data layer (coach assignment), not by path.
       if (role === 'admin' || role === 'coach') return true;
 
+      // Learners signed in only for the theory test have no athlete record, so
+      // the coaching app has nothing for them: keep them on the theory pages.
+      if (signedIn && auth?.user?.learner && !learnerMayVisit(pathname)) {
+        return Response.redirect(new URL('/theory', request.nextUrl));
+      }
+
       // '/' is a role-aware redirect page (soon the public landing page), so any
       // signed-in user may hit it; the console itself lives under /coach.
       const needsCoach = COACH_PREFIXES.some((p) => pathname.startsWith(p));
@@ -144,6 +156,7 @@ export const authConfig = {
         session.user.id = (token.sub as string | undefined) ?? session.user.id;
         session.user.role = (token.role as 'admin' | 'coach' | 'athlete' | undefined) ?? 'athlete';
         session.user.athleteId = (token.athleteId as string | null | undefined) ?? null;
+        session.user.learner = token.learner === true;
       }
       return session;
     },

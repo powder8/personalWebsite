@@ -28,10 +28,56 @@
     return mem;
   }
 
-  function save() {
+  var saveListeners = [];
+  function save(opts) {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(mem));
     } catch (e) { /* storage unavailable: keep working in memory */ }
+    if (!(opts && opts.silent)) saveListeners.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  /* Called after every change (sync.js uses it to schedule an upload). */
+  function onSave(f) { saveListeners.push(f); }
+
+  /* Combine two progress documents, e.g. this device's and the synced copy.
+     Nothing is lost: for each question the more recent record wins, and the
+     answer log and score histories are joined without duplicates. */
+  function merge(a, b) {
+    var out = blank(), k;
+    a = a || blank(); b = b || blank();
+    var ac = a.cards || {}, bc = b.cards || {};
+    for (k in ac) out.cards[k] = ac[k];
+    for (k in bc) if (!out.cards[k] || (bc[k].last || 0) > (out.cards[k].last || 0)) out.cards[k] = bc[k];
+    function union(x, y, keyOf, cap) {
+      var seen = {}, list = [];
+      (x || []).concat(y || []).forEach(function (e) { var key = keyOf(e); if (!seen[key]) { seen[key] = 1; list.push(e); } });
+      list.sort(function (p, q) { return (p.at || 0) - (q.at || 0); });
+      return list.length > cap ? list.slice(-cap) : list;
+    }
+    out.log = union(a.log, b.log, function (e) { return e.id + '|' + e.at + '|' + e.ok; }, 3000);
+    out.mocks = union(a.mocks, b.mocks, function (e) { return e.at + '|' + e.score; }, 50);
+    out.hazard = union(a.hazard, b.hazard, function (e) { return e.at + '|' + e.score; }, 50);
+    out.quizzes = union(a.quizzes, b.quizzes, function (e) { return e.at + '|' + e.src + '|' + e.right; }, 200);
+    [a.lessons || {}, b.lessons || {}].forEach(function (ls) {
+      for (var t in ls) {
+        var dst = out.lessons[t] = out.lessons[t] || {};
+        for (var w in ls[t]) if (!(dst[w] >= ls[t][w])) dst[w] = ls[t][w];
+      }
+    });
+    out.settings = Object.assign({}, b.settings || {}, a.settings || {});
+    return out;
+  }
+  /* Replace this device's progress (after merging with the synced copy). */
+  function replace(data) {
+    var b = blank();
+    for (var k in b) if (!(k in data)) data[k] = b[k];
+    mem = data;
+    save({ silent: true });
+  }
+  /* The document to upload: the answer log trimmed to the latest 1,000. */
+  function snapshot() {
+    var s = load(), c = JSON.parse(JSON.stringify(s));
+    if (c.log.length > 1000) c.log = c.log.slice(-1000);
+    return c;
   }
 
   function now() { return Date.now(); }
@@ -157,6 +203,7 @@
   window.TTStore = {
     load: load, save: save, record: record, dueIds: dueIds, card: card,
     topicStats: topicStats, coverage: coverage, addQuiz: addQuiz, addMock: addMock, addHazard: addHazard,
-    markLesson: markLesson, setting: setting, reset: reset, readiness: readiness, DAY: DAY
+    markLesson: markLesson, setting: setting, reset: reset, readiness: readiness, DAY: DAY,
+    onSave: onSave, merge: merge, replace: replace, snapshot: snapshot
   };
 })();

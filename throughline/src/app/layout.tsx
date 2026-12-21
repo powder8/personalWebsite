@@ -69,6 +69,8 @@ export default async function RootLayout({
   // authConfigured() is false but we still want the full console for
   // convenience. Only this case gets the public/marketing nav.
   const signedOut = authConfigured() && !session?.user;
+  // Signed in only for the badoo.net theory test: no coaching app to navigate.
+  const learner = !!session?.user?.learner;
   // Escalation/feedback badge counts are site-wide (admin-only concern).
   const { escalations: openEscalations, feedback: openFeedback } = isAdmin && !signedOut
     ? await counts()
@@ -93,14 +95,14 @@ export default async function RootLayout({
             </Link>
             {!signedOut && (
               <span className="hidden rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-400 sm:inline">
-                {isAdmin ? 'Admin' : isConsole ? 'Coach' : 'Athlete'}
+                {isAdmin ? 'Admin' : isConsole ? 'Coach' : learner ? 'Theory test' : 'Athlete'}
               </span>
             )}
             {/* min-w-0 + overflow-x-auto: on a phone a long console nav scrolls
                 inside the header instead of widening the whole page (which
                 pushed the fixed bottom nav off-screen). */}
             <nav className="ml-auto flex min-w-0 items-center gap-4 overflow-x-auto whitespace-nowrap text-sm">
-              {signedOut ? null : isConsole ? (
+              {signedOut || learner ? null : isConsole ? (
                 <>
                   <Link href="/coach" className="text-slate-400 transition hover:text-white">
                     Roster
@@ -174,7 +176,7 @@ export default async function RootLayout({
         <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-6">{children}</main>
         {/* Signed-out visitors can't post feedback (the API needs a session), so
             the landing and sign-in pages don't offer it. */}
-        {!signedOut && <FeedbackWidget sentAs={session?.user?.name || session?.user?.email || null} />}
+        {!signedOut && !learner && <FeedbackWidget sentAs={session?.user?.name || session?.user?.email || null} />}
         {/* GoatCounter (shared badoo.goatcounter.com). Server-rendered inline so
             it's in the SSR HTML and runs on first load: set the UUID-masking
             path filter, then inject count.js. SPA navigations are counted by

@@ -13,9 +13,27 @@ import type { Adapter } from 'next-auth/adapters';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
 import { eq } from 'drizzle-orm';
+import { cookies } from 'next/headers';
 import * as schema from '@/db/schema';
 import { users, accounts, sessions, verificationTokens, athletes } from '@/db/schema';
 import { authConfig, authConfigured, isCoachEmail, isAdminEmail } from '@/auth.config';
+import { THEORY_PURPOSE_COOKIE } from '@/lib/theory';
+
+/**
+ * True if this sign-in started from the theory test's sign-in page
+ * (/theory/signin sets a short-lived cookie). The cookie is cleared here so it
+ * can only affect the one sign-in it was set for.
+ */
+async function isTheorySignIn(): Promise<boolean> {
+  try {
+    const jar = await cookies();
+    if (jar.get(THEORY_PURPOSE_COOKIE)?.value !== 'theory') return false;
+    jar.delete(THEORY_PURPOSE_COOKIE);
+    return true;
+  } catch {
+    return false; // not in a request scope
+  }
+}
 
 function authDb() {
   return drizzle(neon(process.env.DATABASE_URL!), { schema });
@@ -66,10 +84,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (athlete && !athlete.userId && user.id) {
           await db.update(athletes).set({ userId: user.id, updatedAt: new Date() }).where(eq(athletes.id, athlete.id));
         }
+        // Theory test learners (signed in from badoo.net/theory-test only to sync
+        // study progress) don't get an athlete record: they are not Throughline
+        // users, and the route gate keeps them on the /theory pages. If they
+        // later sign in from Throughline's own sign-in page, they get one then.
+        const theoryOnly = !athlete && !privileged && (await isTheorySignIn());
         // Self-service: a non-console user with no athlete record yet gets one
         // created (autonomous — no human coach), so the front door is never
         // locked. The onboarding wizard then collects their fitness + goal.
-        if (!athlete && !privileged && user.id) {
+        if (!athlete && !privileged && !theoryOnly && user.id) {
           const [created] = await db
             .insert(athletes)
             .values({
@@ -86,6 +109,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         token.role = role;
         token.athleteId = athlete?.id ?? null;
+        token.learner = theoryOnly;
       }
       return token;
     },

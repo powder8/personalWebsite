@@ -330,6 +330,13 @@
       "when": 1797682417351,
       "tag": "0046_workout_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797869541820,
+      "tag": "0047_theory_progress",
+      "breakpoints": true
     }
   ]
 }
