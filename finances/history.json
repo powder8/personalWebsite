@@ -25,5 +25,14 @@
     "best_name": "Vanguard Total World ETF",
     "gap": 171.34,
     "breakeven_fee": -0.045674730654410745
+  },
+  {
+    "as_of": "2026-12-18",
+    "manager": 2740.12,
+    "best": 2776.42,
+    "best_key": "VTI",
+    "best_name": "Vanguard Total US Market ETF",
+    "gap": 36.31,
+    "breakeven_fee": 0.005460855597663294
   }
 ]
