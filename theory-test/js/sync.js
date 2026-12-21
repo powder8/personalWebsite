@@ -83,7 +83,11 @@
     state: function () { return state; },
     onChange: function (f) { listeners.push(f); },
     syncNow: syncNow,
-    signInUrl: function () { return API + '/theory/signin?return=' + returnHere(); },
+    /* back: the course page to return to after sign-in, as a hash such as '#/learn'. */
+    signInUrl: function (back) {
+      var url = back ? location.href.split('#')[0] + back : location.href;
+      return API + '/theory/signin?return=' + encodeURIComponent(url);
+    },
     /* Call when the learner follows the sign-in link, so the next visit checks. */
     startSignIn: function () { hint(true); },
     /* Throughline's account page for the course: shows who is signed in, and signs out. */

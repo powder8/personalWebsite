@@ -38,6 +38,9 @@
 
   /* ---------- router ---------- */
   var current = null;
+  // Where the learner was before opening the account page, so sign-in brings
+  // them back to their study instead of to the account page.
+  var lastPlace = '#/';
   function route() {
     var h = (location.hash || '#/').slice(2).split('/');
     if (current && current.cleanup) current.cleanup();
@@ -50,6 +53,7 @@
       if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     view.innerHTML = '';
+    if (h[0] !== 'account') lastPlace = '#/' + h.join('/');
     if (!h[0]) home();
     else if (h[0] === 'learn' && h[1]) lesson(h[1]);
     else if (h[0] === 'learn') learn();
@@ -606,7 +610,7 @@
         '<li>Sign-in is handled by Throughline, the coaching app on this site. It does not give you a Throughline account.</li>' +
         '<li>When you sign in, the progress on this device is added to your synced progress.</li>' +
         '<li>Until you choose to sign in, this course never contacts the sign-in service.</li></ul>' +
-        '<div class="row"><a class="btn primary" data-signin href="' + esc(TTSync.signInUrl()) + '">Sign in with Google</a></div>' +
+        '<div class="row"><a class="btn primary" data-signin href="' + esc(TTSync.signInUrl(lastPlace)) + '">Sign in with Google</a></div>' +
         '<p class="small muted"><a href="' + esc(TTSync.privacyUrl()) + '" target="_blank" rel="noopener">Privacy policy</a></p></section>' +
         (st.error ? '<p class="small bad">' + esc(st.error) + '</p>' : '');
     } else {
