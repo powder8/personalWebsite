@@ -178,8 +178,15 @@ class TestRenderGraceful(unittest.TestCase):
             self.skipTest("data.json not present")
         return _json.loads(self.DATA.read_text())
 
+    # Optional analysis fields. The committed data.json may hold any of them,
+    # so the "absent" test clears them instead of relying on the file.
+    OPTIONAL_KEYS = ("multihorizon", "factor", "significance", "tax", "fee_drag",
+                     "replication", "flat_fee", "services", "deep_meta")
+
     def test_cards_empty_when_absent(self):
         r = self._base()
+        for k in self.OPTIONAL_KEYS:
+            r[k] = None
         for fn in ("render_multihorizon", "render_factor", "render_significance", "render_tax",
                    "render_fee_drag", "render_replication", "render_flat_fee", "render_services"):
             self.assertEqual(getattr(build, fn)(r), "", fn + " should be empty")
