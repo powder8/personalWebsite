@@ -10,7 +10,7 @@
   var INTERVALS = [0, 1 * DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY];
 
   function blank() {
-    return { v: 1, cards: {}, log: [], mocks: [], hazard: [], lessons: {}, settings: {} };
+    return { v: 1, cards: {}, log: [], mocks: [], hazard: [], lessons: {}, settings: {}, quizzes: [] };
   }
 
   var mem = null;
@@ -97,6 +97,15 @@
     return { seen: seen, total: idsInTopic.length, mastered: mastered, recentAcc: acc, recentN: recent.length, coverage: coverage, mastery: mastery };
   }
 
+  /* How much of a set of questions the learner has covered. A question is
+     "mastered" when it was answered right the last two or more times. */
+  function coverage(ids) {
+    var s = load(), seen = 0, mastered = 0;
+    ids.forEach(function (id) { var c = s.cards[id]; if (!c) return; seen++; if (c.box >= 2) mastered++; });
+    return { seen: seen, mastered: mastered, total: ids.length };
+  }
+  function addQuiz(result) { var s = load(); s.quizzes.push(result); if (s.quizzes.length > 200) s.quizzes.shift(); save(); }
+
   function addMock(result) { var s = load(); s.mocks.push(result); if (s.mocks.length > 50) s.mocks.shift(); save(); }
   function addHazard(result) { var s = load(); s.hazard.push(result); if (s.hazard.length > 50) s.hazard.shift(); save(); }
   function markLesson(topicId, what) {
@@ -147,7 +156,7 @@
 
   window.TTStore = {
     load: load, save: save, record: record, dueIds: dueIds, card: card,
-    topicStats: topicStats, addMock: addMock, addHazard: addHazard,
+    topicStats: topicStats, coverage: coverage, addQuiz: addQuiz, addMock: addMock, addHazard: addHazard,
     markLesson: markLesson, setting: setting, reset: reset, readiness: readiness, DAY: DAY
   };
 })();

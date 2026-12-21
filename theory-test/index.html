@@ -7,7 +7,7 @@
 <meta name="description" content="Free self-study course for the GB car theory test: lessons on all 14 topics, practice in the real test format, a timed 50-question mock, a hazard perception simulator and spaced repetition.">
 <meta name="theme-color" content="#0b0b12">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="tt.css?v=3">
+<link rel="stylesheet" href="tt.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,14 +34,27 @@
   <p>Your progress is saved only in this browser.</p>
 </footer>
 
-<script src="js/store.js?v=3"></script>
-<script src="js/signs.js?v=3"></script>
-<script src="js/content.js?v=3"></script>
-<script src="js/questions.js?v=3"></script>
-<script src="js/scene.js?v=3"></script>
-<script src="js/clips.js?v=3"></script>
-<script src="js/lessons-anim.js?v=3"></script>
-<script src="js/hazard.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/store.js?v=4"></script>
+<script src="js/signs.js?v=4"></script>
+<script src="js/content.js?v=4"></script>
+<script src="js/questions.js?v=4"></script>
+<script src="js/scene.js?v=4"></script>
+<script src="js/clips.js?v=4"></script>
+<script src="js/lessons-anim.js?v=4"></script>
+<script src="js/hazard.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+
+<!-- GoatCounter analytics. The course is one page with hash routes such as
+     #/learn/motorway, so each route is counted as its own path. -->
+<script>
+  window.goatcounter = { path: function (p) { return p + location.hash.replace(/^#\/?/, '#/'); } };
+  window.addEventListener('hashchange', function () {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: location.pathname + location.hash.replace(/^#\/?/, '#/') });
+    }
+  });
+</script>
+<script data-goatcounter="https://badoo.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

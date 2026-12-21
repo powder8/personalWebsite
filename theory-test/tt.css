@@ -220,7 +220,22 @@ details { margin: 0.6rem 0; }
 summary { cursor: pointer; color: var(--accent-2); }
 
 /* Phone width */
+/* Quiz score and coverage */
+.score-head { margin-top: 0.2rem; }
+.score-big { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border-radius: 14px; margin: 0.6rem 0 0.8rem; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); }
+.score-big b { font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-big.ok { border-color: rgba(52, 211, 153, 0.5); } .score-big.ok b { color: var(--ok); }
+.score-big.mid { border-color: rgba(251, 191, 36, 0.5); } .score-big.mid b { color: var(--warn); }
+.score-big.bad { border-color: rgba(248, 113, 113, 0.5); } .score-big.bad b { color: var(--bad); }
+.trend { margin: 0 0 0.8rem; }
+.cov h4, .card h4 { margin: 0 0 0.4rem; }
+.cov-bar { display: flex; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 0.4rem 0; }
+.cov-bar .m { background: var(--ok); }
+.cov-bar .s { background: rgba(34, 211, 238, 0.55); }
+.new-q { color: var(--accent-2); font-weight: 600; }
+
 @media (max-width: 640px) {
+  .score-big { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
   .tt-top { flex-direction: column; align-items: stretch; gap: 0.3rem; padding: 0.5rem 0.6rem; }
   .tt-tabs a { padding: 0.4rem 0.65rem; font-size: 0.88rem; }
   .tt-wrap { padding: 0.8rem 0.75rem 2.5rem; }

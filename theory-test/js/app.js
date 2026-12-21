@@ -81,9 +81,10 @@
       '<section class="card" aria-labelledby="nx-h"><h2 id="nx-h">What to do next</h2><div class="stack">' +
       (due ? '<a class="btn primary" href="#/quiz/review">Review ' + due + ' due question' + (due === 1 ? '' : 's') + '</a>' : '') +
       (weakest ? '<a class="btn' + (due ? '' : ' primary') + '" href="#/learn/' + weakest.t.id + '">Study your weakest topic: ' + esc(weakest.t.title) + '</a>' : '') +
-      '<a class="btn" href="#/quiz/mixed">Mixed practice (20 questions)</a>' +
+      '<a class="btn" href="#/quiz/mixed">Mixed practice (20 questions)' + (studiedTopics().length && studiedTopics().length < TOPICS.length ? ' from topics you have studied' : '') + '</a>' +
       '<a class="btn" href="#/mock">Mock test: 50 questions, 57 minutes</a>' +
       '<a class="btn" href="#/hazard">Hazard perception: 14 clips</a></div></section></div>' +
+      progressCard('Question bank', false) +
       '<section class="card"><h2>Topic progress</h2><div class="topic-list">' +
       TOPICS.map(function (t) {
         var s = TTStore.topicStats(t.id, t.ids), l = TTStore.load().lessons[t.id] || {};
@@ -100,9 +101,9 @@
       '<li>Book at <a href="https://www.gov.uk/book-theory-test" target="_blank" rel="noopener">gov.uk/book-theory-test</a>. Format details checked on <a href="https://www.gov.uk/theory-test" target="_blank" rel="noopener">gov.uk/theory-test</a> in December 2026.</li></ul>' +
       '<p class="small muted">The questions are based on three books: The Highway Code, Know Your Traffic Signs and Driving – the essential skills. DVSA also sells an official revision question bank and app, which this site does not copy.</p></section>' +
       '<section class="card"><h2>How this course helps you remember</h2><ul class="small">' +
-      '<li><b>Retrieval practice:</b> every lesson ends with flashcards and a quiz, because recalling facts fixes them better than rereading.</li>' +
+      '<li><b>Retrieval practice:</b> every lesson ends with a scored quiz and flashcards, because recalling facts fixes them better than rereading.</li>' +
       '<li><b>Spaced repetition:</b> a question you miss comes back straight away, then after 1, 3, 7, 16 and 35 days as you get it right.</li>' +
-      '<li><b>Interleaving:</b> mixed practice draws from all topics, weighted towards your weak areas.</li>' +
+      '<li><b>Interleaving:</b> mixed practice draws from the topics you have studied, weighted towards your weak areas.</li><li><b>Full coverage:</b> each quiz brings in questions you have not seen yet, so over time you meet every question in the bank.</li>' +
       '<li><b>Feedback:</b> every option has an explanation, with the Highway Code rule behind it.</li></ul>' +
       '<p class="small">Progress is saved in this browser only. <button class="linkish" id="reset">Reset all progress</button></p></section>';
     $('#reset').onclick = function () {
@@ -156,11 +157,12 @@
       '<section class="card"><h2>Animated lesson</h2><p class="small">' + TTAnim.count(t.id) + ' scenes with captions. Turn on "Read aloud" for narration.</p><div id="anim"></div></section>' +
       videoBlock(t) +
       '<section class="card lesson" aria-label="Lesson notes">' + t.lesson + '</section>' +
-      '<section class="card"><h2>Check yourself: flashcards</h2><p class="small">Try to answer before you turn each card. Your answers feed spaced repetition.</p><div id="flash"></div></section>' +
-      '<section class="card"><h2>Quiz</h2><p>Test yourself on ' + esc(t.title.toLowerCase()) + ' with instant feedback.</p><div class="row"><a class="btn primary" href="#/quiz/topic/' + t.id + '">Start a 10-question quiz</a><a class="btn" href="#/quiz/topicall/' + t.id + '">All ' + t.ids.length + ' questions</a></div></section>' +
+      '<section class="card" aria-labelledby="lq-h"><h2 id="lq-h">Check your understanding</h2><div id="lq"></div></section>' +
+      '<section class="card" aria-labelledby="fc-h"><h2 id="fc-h">Quick recall: flashcards</h2><p class="small">Say or write your answer before you show it, then mark yourself honestly. Cards you miss come back first.</p><div id="flash"></div></section>' +
       '<nav class="pager" aria-label="Topics">' + (prev ? '<a href="#/learn/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a href="#/learn/' + next.id + '">' + esc(next.title) + ' →</a>' : '') + '</nav>';
     var player = new TTAnim.Player($('#anim'), t.id);
-    current = { cleanup: function () { player.destroy(); } };
+    var stopQuiz = lessonQuiz($('#lq'), t);
+    current = { cleanup: function () { player.destroy(); stopQuiz(); } };
     bindVideos();
     flashcards($('#flash'), t.flash.map(function (f, i) { return { id: 'f-' + t.id + '-' + i, topic: t.id, front: f[0], back: f[1] }; }));
     if (t.id === 'signs') {
@@ -175,6 +177,25 @@
       var marker = document.createElement('div'); notes.appendChild(marker); io.observe(marker);
       var old = current.cleanup; current.cleanup = function () { old(); io.disconnect(); };
     } else TTStore.markLesson(t.id, 'read');
+  }
+
+  /* The quiz at the end of a lesson: 10 questions chosen by pickRotation,
+     answered one at a time with feedback, then a score. */
+  function lessonQuiz(host, t) {
+    var stop = null;
+    function start(ids) {
+      if (stop) stop();
+      stop = runQuiz({ host: host, ids: shuffle(ids), title: t.title + ' quiz', source: 'lesson', topic: t.id, scopeIds: t.ids, scopeName: 'the ' + t.title + ' topic',
+        again: function () { start(pickRotation(t.ids, 10)); } });
+    }
+    var ids = pickRotation(t.ids, 10), cov = TTStore.coverage(t.ids);
+    var nNew = ids.filter(function (id) { return !TTStore.card(id); }).length;
+    var nMissed = ids.filter(function (id) { var c = TTStore.card(id); return c && !c.lastOk; }).length;
+    host.innerHTML = '<p>Answer ' + ids.length + ' questions on what this lesson teaches. After each one you see the right answer and why, and at the end you get your score.</p>' +
+      '<p class="small muted">This set has ' + nNew + ' question' + (nNew === 1 ? '' : 's') + ' you have not seen' + (nMissed ? ' and ' + nMissed + ' you missed before' : '') + '. You have seen ' + cov.seen + ' of the ' + cov.total + ' questions in this topic so far. Each quiz brings in new ones until you have seen them all.</p>' +
+      '<div class="row"><button class="btn primary" type="button" data-a="go">Start the quiz</button><a class="btn" href="#/quiz/topicall/' + t.id + '">Do all ' + t.ids.length + ' questions</a></div>';
+    host.querySelector('[data-a="go"]').onclick = function () { start(ids); };
+    return function () { if (stop) stop(); };
   }
 
   function flashcards(host, cards) {
@@ -193,7 +214,10 @@
       host.innerHTML = '<div class="flash"><p class="small muted">Card ' + (i + 1) + ' of ' + order.length + '</p><p class="flash-q">' + esc(c.front) + '</p>' +
         '<div class="flash-a" hidden><p>' + esc(c.back) + '</p></div>' +
         '<div class="row"><button class="btn primary" type="button" data-a="show">Show answer</button></div></div>';
-      host.querySelector('[data-a="show"]').onclick = function () {
+      host.querySelector('[data-a="show"]').onclick = function (ev) {
+        // Stop this click reaching the row's new handler below, which would
+        // otherwise count it as "I didn't know" and skip to the next card.
+        ev.stopPropagation();
         host.querySelector('.flash-a').hidden = false;
         var row = host.querySelector('.row');
         row.innerHTML = '<button class="btn ok" type="button" data-a="y">I knew it</button><button class="btn" type="button" data-a="n">I didn\'t</button>';
@@ -212,38 +236,104 @@
   }
 
   /* ---------- practice menu ---------- */
+  function mixedCard() {
+    var st = studiedTopics().length;
+    return '<div class="card"><h2>Mixed practice</h2>' +
+      (st && st < TOPICS.length
+        ? '<p>20 questions from the <b>' + st + ' topic' + (st === 1 ? '' : 's') + ' you have studied</b>, so it only asks about what you have learned. Mixing topics helps you tell similar rules apart.</p><div class="row"><a class="btn primary" href="#/quiz/mixed">Start mixed practice</a><a class="btn" href="#/quiz/mixed/all">Include all 14 topics</a></div>'
+        : st ? '<p>20 questions across all 14 topics. Mixing topics helps you tell similar rules apart.</p><a class="btn primary" href="#/quiz/mixed">Start mixed practice</a>'
+        : '<p>20 questions across the topics you have studied. A topic counts as studied once you read its lesson notes to the end or take its quiz, so start with a lesson if you are new.</p><div class="row"><a class="btn primary" href="#/learn">Start with a lesson</a><a class="btn" href="#/quiz/mixed/all">Practise all topics anyway</a></div>') +
+      '<p class="small muted">Each quiz mixes questions you missed, questions due for review and questions you have not seen yet, so over time you meet every question in the bank.</p></div>';
+  }
+  function progressCard(title, withHistory) {
+    var all = []; TOPICS.forEach(function (t) { all = all.concat(t.ids); });
+    var cov = TTStore.coverage(all);
+    var qs = withHistory ? TTStore.load().quizzes.slice(-8).reverse() : [];
+    var names = { lesson: 'Lesson quiz', topic: 'Topic quiz', topicall: 'All questions', mixed: 'Mixed', 'mixed-all': 'Mixed, all topics', review: 'Review', 'case': 'Case study' };
+    return '<section class="card"><h2>' + esc(title) + '</h2>' +
+      '<p>Seen <b>' + cov.seen + ' of ' + cov.total + '</b> questions in the bank · mastered <b>' + cov.mastered + '</b></p>' +
+      '<div class="cov-bar" role="img" aria-label="' + cov.seen + ' of ' + cov.total + ' seen, ' + cov.mastered + ' mastered"><span class="m" style="width:' + (100 * cov.mastered / cov.total) + '%"></span><span class="s" style="width:' + (100 * (cov.seen - cov.mastered) / cov.total) + '%"></span></div>' +
+      '<p class="small muted">Mastered means you got it right the last two or more times you saw it.</p>' +
+      (qs.length ? '<h3>Recent quizzes</h3><ul class="plain small">' + qs.map(function (r) {
+        var p = Math.round(100 * r.right / r.n);
+        return '<li>' + new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + esc(names[r.src] || r.src) + (r.topic ? ': ' + esc(topicTitle(r.topic)) : '') + ' · <b class="' + (p >= 86 ? 'ok' : '') + '">' + r.right + '/' + r.n + '</b> (' + p + '%)</li>';
+      }).join('') + '</ul>' : '') + '</section>';
+  }
   function practice() {
     var due = TTStore.dueIds().filter(function (id) { return BYID[id]; }).length;
     var flashDue = TTStore.dueIds().filter(function (id) { return id.indexOf('f-') === 0; }).length;
     view.innerHTML = '<h1>Practice</h1><p class="lede">Questions in the same formats as the real test: single answers, "select two" answers, sign pictures, picture answers and video case studies. You get feedback on every option straight away.</p>' +
       '<div class="cards two">' +
       '<div class="card"><h2>Review due</h2><p>Spaced repetition: questions you got wrong, and ones due for a refresh.</p><p><b>' + due + '</b> due now.</p>' + (due ? '<a class="btn primary" href="#/quiz/review">Start review</a>' : '<p class="small muted">Nothing due. Answer some questions first.</p>') + '</div>' +
-      '<div class="card"><h2>Mixed practice</h2><p>20 questions across all topics, weighted towards your weakest. Mixing topics helps you tell similar rules apart.</p><a class="btn primary" href="#/quiz/mixed">Start mixed practice</a></div>' +
+      mixedCard() +
       '<div class="card"><h2>Video case study</h2><p>Watch a short clip, as often as you like, then answer three questions about it.</p><div class="row">' + TTClips.CASES.map(function (c) { return '<a class="btn" href="#/quiz/case/' + c.id + '">' + esc(c.title) + '</a>'; }).join('') + '</div></div>' +
       '<div class="card"><h2>Signs</h2><p>' + TTSigns.list.length + ' signs, signals and markings, asked both ways: what a sign means, and which sign means something.</p><a class="btn" href="#/quiz/topic/signs">Signs quiz</a></div>' +
       '<div class="card"><h2>Flashcards due</h2><p><b>' + flashDue + '</b> due. Flashcards are in each lesson.</p><a class="btn" href="#/quiz/flash">Review due flashcards</a></div>' +
-      '</div><h2 class="mt">By topic</h2><div class="topic-list">' +
+      '</div>' + progressCard('Your progress', true) + '<h2 class="mt">By topic</h2><div class="topic-list">' +
       TOPICS.map(function (t) {
         var s = TTStore.topicStats(t.id, t.ids);
-        return '<a class="topic-row" href="#/quiz/topic/' + t.id + '"><span class="ti">' + t.icon + '</span><span class="tn">' + esc(t.title) + '</span><span class="bar" aria-hidden="true"><span style="width:' + s.mastery + '%"></span></span><span class="tm">' + s.mastery + '%</span><span class="ts small muted">' + t.ids.length + ' questions</span></a>';
+        return '<a class="topic-row" href="#/quiz/topic/' + t.id + '"><span class="ti">' + t.icon + '</span><span class="tn">' + esc(t.title) + '</span><span class="bar" aria-hidden="true"><span style="width:' + s.mastery + '%"></span></span><span class="tm">' + s.mastery + '%</span><span class="ts small muted">' + s.seen + '/' + s.total + ' seen · ' + s.mastered + ' mastered</span></a>';
       }).join('') + '</div>';
   }
 
   /* ---------- quiz selection ---------- */
-  function pickMixed(n) {
-    var st = {}; TOPICS.forEach(function (t) { st[t.id] = TTStore.topicStats(t.id, t.ids); });
-    var due = TTStore.dueIds().filter(function (id) { return BYID[id] && !BYID[id].caseId; });
-    var chosen = due.slice(0, Math.floor(n / 3));
-    var weighted = [];
-    POOL.forEach(function (q) {
-      if (chosen.indexOf(q.id) >= 0) return;
-      var m = st[q.topic].mastery, c = TTStore.card(q.id);
-      var w = (110 - m) * (c ? (c.lastOk ? 0.5 : 2) : 1.4) * (q.topic === 'signs' ? 0.25 : 1);
-      weighted.push([q.id, w * Math.random()]);
+  /* Pick n questions so that, over many quizzes, every question comes up:
+     up to a third are ones you last got wrong, up to a third are due for
+     spaced review, and the rest are questions you have not seen yet. Once
+     you have seen them all, the ones you saw longest ago fill the gaps.
+     Within each group, questions from weaker topics come first.
+     caps limits how many come from one topic, e.g. { signs: 3 }. */
+  function pickRotation(ids, n, caps) {
+    var now = Date.now(), mastery = {}, missed = [], due = [], fresh = [], rest = [];
+    function weight(id) {
+      var tp = BYID[id].topic;
+      if (!(tp in mastery)) mastery[tp] = TTContent.byId[tp] ? TTStore.topicStats(tp, TTContent.byId[tp].ids).mastery : 50;
+      return Math.random() * (120 - mastery[tp]);
+    }
+    function byWeight(list) { return list.map(function (id) { return [id, weight(id)]; }).sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; }); }
+    ids.forEach(function (id) {
+      var c = TTStore.card(id);
+      if (!c) fresh.push(id);
+      else if (!c.lastOk) missed.push(id);
+      else if (c.due <= now) due.push(id);
+      else rest.push(id);
     });
-    weighted.sort(function (a, b) { return b[1] - a[1]; });
-    for (var i = 0; chosen.length < n && i < weighted.length; i++) chosen.push(weighted[i][0]);
-    return interleave(chosen);
+    missed = byWeight(missed); due = byWeight(due); fresh = byWeight(fresh);
+    rest.sort(function (a, b) { return TTStore.card(a).last - TTStore.card(b).last; });
+    var out = [], perTopic = {};
+    function take(list, max, ignoreCaps) {
+      for (var k = 0; k < list.length && out.length < n && max > 0; k++) {
+        var id = list[k], tp = BYID[id].topic;
+        if (out.indexOf(id) >= 0) continue;
+        if (!ignoreCaps && caps && caps[tp] !== undefined && (perTopic[tp] || 0) >= caps[tp]) continue;
+        out.push(id); perTopic[tp] = (perTopic[tp] || 0) + 1; max--;
+      }
+    }
+    var third = Math.ceil(n / 3);
+    take(missed, third); take(due, third); take(fresh, n); take(missed, n); take(due, n); take(rest, n);
+    take(missed.concat(due, fresh, rest), n, true);
+    return out;
+  }
+
+  /* Topics the learner has studied: lesson notes read to the end, or a
+     topic quiz taken. Mixed practice draws from these by default, so it
+     doesn't ask about things that haven't been taught yet. */
+  function studiedTopics() {
+    var ls = TTStore.load().lessons;
+    return TOPICS.filter(function (t) { var l = ls[t.id] || {}; return l.read || l.quiz; });
+  }
+  function mixedPool(all) {
+    var topics = all ? TOPICS : studiedTopics();
+    if (!topics.length) topics = TOPICS;
+    var ids = [];
+    topics.forEach(function (t) { ids = ids.concat(t.ids); });
+    return { ids: ids, topics: topics, all: topics.length === TOPICS.length };
+  }
+  function pickMixed(n, all) {
+    var pool = mixedPool(all);
+    // 148 of the questions are generated sign questions; cap them so they
+    // don't crowd out the other topics.
+    return interleave(pickRotation(pool.ids, n, { signs: Math.max(2, Math.round(n * 0.15)) }));
   }
   /* Reorder so the same topic rarely comes twice in a row. */
   function interleave(ids) {
@@ -260,24 +350,26 @@
     var ids, title, back = '#/practice';
     if (mode === 'topic' || mode === 'topicall') {
       var t = TTContent.byId[arg]; if (!t) return practice();
-      var pool = t.ids.slice();
-      // Prefer unseen and previously missed questions.
-      pool.sort(function (a, b) { var A = TTStore.card(a), B = TTStore.card(b); return score(A) - score(B) + (Math.random() - 0.5); });
-      function score(c) { return !c ? 0 : c.lastOk ? 2 + c.box : 1; }
-      ids = mode === 'topicall' ? shuffle(pool) : shuffle(pool.slice(0, 10));
+      ids = mode === 'topicall' ? shuffle(t.ids) : shuffle(pickRotation(t.ids, 10));
       title = t.title; back = '#/learn/' + t.id;
+      return runQuiz({ ids: ids, title: title, back: back, source: mode === 'topicall' ? 'topicall' : 'topic', topic: t.id, scopeIds: t.ids, scopeName: 'the ' + t.title + ' topic', again: function () { startQuiz(mode, arg); } });
     } else if (mode === 'review') {
       ids = TTStore.dueIds().filter(function (id) { return BYID[id]; }).slice(0, 25);
       ids = interleave(ids);
       title = 'Review due questions';
       if (!ids.length) { view.innerHTML = '<h1>Review</h1><p>Nothing is due right now. Try mixed practice or a topic quiz.</p><a class="btn" href="#/practice">Back to practice</a>'; return; }
-    } else if (mode === 'mixed') { ids = pickMixed(20); title = 'Mixed practice'; }
+    } else if (mode === 'mixed') {
+      var mp = mixedPool(arg === 'all');
+      ids = pickMixed(20, arg === 'all');
+      title = 'Mixed practice' + (mp.all ? ': all topics' : ': ' + mp.topics.length + ' studied topic' + (mp.topics.length === 1 ? '' : 's'));
+      return runQuiz({ ids: ids, title: title, back: back, source: mp.all ? 'mixed-all' : 'mixed', scopeIds: mp.ids, scopeName: mp.all ? 'the whole question bank' : 'the topics you have studied', again: function () { startQuiz(mode, arg); } });
+    }
     else if (mode === 'case') {
       var c = TTClips.CASES.filter(function (x) { return x.id === arg; })[0] || TTClips.CASES[0];
       ids = c.questions.map(function (q) { return q.id; }); title = 'Case study: ' + c.title;
     } else if (mode === 'flash') { return flashReview(); }
     else return practice();
-    runQuiz({ ids: ids, title: title, back: back, source: mode });
+    runQuiz({ ids: ids, title: title, back: back, source: mode, again: function () { startQuiz(mode, arg); } });
   }
 
   function flashReview() {
@@ -331,7 +423,7 @@
     return { toggle: function (k) { if (btns[k]) { toggle(btns[k]); btns[k].focus(); } }, selected: selected, btns: btns };
   }
   function isRight(q, sel) { return sel.length === q.ans.length && q.ans.every(function (a) { return sel.indexOf(a) >= 0; }); }
-  function showFeedback(root, item, sel) {
+  function showFeedback(root, item, sel, opts) {
     var q = item.q, ok = isRight(q, sel);
     $$('.opt', root).forEach(function (b) {
       var oi = +b.getAttribute('data-oi');
@@ -343,7 +435,8 @@
       '<ul class="whys">' + item.order.map(function (oi) {
         var o = q.opts[oi], isA = q.ans.indexOf(oi) >= 0;
         return '<li class="' + (isA ? 'right' : sel.indexOf(oi) >= 0 ? 'wrong' : '') + '"><b>' + (q.signOpts ? esc(TTSigns.byId[o.t].name) : esc(o.t)) + ':</b> ' + esc(o.why) + '</li>';
-      }).join('') + '</ul>' + (q.rule ? '<p class="small muted">Source: ' + esc(q.rule) + (q.rule.indexOf('Rule') === 0 || q.rule.indexOf('Annex') === 0 ? ', The Highway Code' : '') + '</p>' : '');
+      }).join('') + '</ul>' + (q.rule ? '<p class="small muted">Source: ' + esc(q.rule) + (q.rule.indexOf('Rule') === 0 || q.rule.indexOf('Annex') === 0 ? ', The Highway Code' : '') + '</p>' : '') +
+      (opts && opts.noLessonLink ? '' : '<p class="small"><a href="#/learn/' + q.topic + '">Where this is taught: the ' + esc(topicTitle(q.topic)) + ' lesson</a></p>');
     return ok;
   }
 
@@ -373,24 +466,37 @@
     return function () { alive = false; };
   }
 
-  /* ---------- practice quiz runner ---------- */
+  /* ---------- practice quiz runner ----------
+     cfg: ids, title, back, source, and optionally:
+       host      element to run in (inline, e.g. at the end of a lesson);
+                 without it the quiz takes over the whole view
+       topic     topic id, for score history and "studied" tracking
+       scopeIds  the full set of questions this quiz draws from, for coverage
+       scopeName how to describe that set ("the Alertness topic")
+       again     function that starts a fresh quiz of the same kind */
   function runQuiz(cfg) {
+    var host = cfg.host || view, inline = !!cfg.host;
     var items = cfg.ids.map(function (id) { return BYID[id]; }).filter(Boolean).map(prepare);
+    var wasSeen = {};
+    items.forEach(function (it) { wasSeen[it.q.id] = !!TTStore.card(it.q.id); });
     var i = 0, right = 0, missed = [], answered = false, ctl = null, stopCase = null;
+    function q$(sel) { return host.querySelector(sel); }
     function render() {
       if (stopCase) { stopCase(); stopCase = null; }
       if (i >= items.length) return summary();
       var item = items[i];
       answered = false;
-      view.innerHTML = '<p><a href="' + cfg.back + '" class="back">← Back</a></p><h1 class="sr-only">' + esc(cfg.title) + '</h1><p class="quiz-title">' + esc(cfg.title) + ' <span class="small muted">· ' + right + ' correct so far</span></p>' +
-        questionHtml(item, i + 1, items.length) +
+      host.innerHTML = (inline ? '' : '<p><a href="' + cfg.back + '" class="back">← Back</a></p><h1 class="sr-only">' + esc(cfg.title) + '</h1>') +
+        '<p class="quiz-title">' + esc(cfg.title) + ' <span class="small muted">· ' + right + ' of ' + i + ' correct so far</span></p>' +
+        questionHtml(item, i + 1, items.length, wasSeen[item.q.id] ? '' : ' · <span class="new-q">New</span>') +
         '<div class="row q-actions"><button class="btn primary" id="q-submit" disabled>Check answer</button></div>' +
         '<p class="small muted kbd-hint">Keys: A–D or 1–4 to choose, Enter to check and continue.</p>';
-      if (item.q.caseId) stopCase = caseViewer($('.case-host'), item.q.caseId);
-      var sub = $('#q-submit');
-      ctl = bindOptions(view, item, function (sel) { sub.disabled = sel.length !== item.q.ans.length; });
+      if (item.q.caseId) stopCase = caseViewer(q$('.case-host'), item.q.caseId);
+      var sub = q$('#q-submit');
+      ctl = bindOptions(host, item, function (sel) { sub.disabled = sel.length !== item.q.ans.length; });
       sub.onclick = submit;
-      $('#q-text').focus({ preventScroll: true });
+      if (inline && host.getBoundingClientRect().top < 0) host.scrollIntoView({ block: 'start' });
+      q$('#q-text').focus({ preventScroll: true });
     }
     function submit() {
       var item = items[i];
@@ -398,36 +504,78 @@
       var sel = ctl.selected();
       if (sel.length !== item.q.ans.length) return;
       answered = true;
-      var ok = showFeedback(view, item, sel);
+      var ok = showFeedback(host, item, sel, { noLessonLink: inline });
       if (ok) right++; else missed.push(item.q.id);
       TTStore.record(item.q.id, item.q.topic, ok, cfg.source);
-      var sub = $('#q-submit');
-      sub.textContent = i + 1 < items.length ? 'Next question' : 'See results';
+      var sub = q$('#q-submit');
+      sub.textContent = i + 1 < items.length ? 'Next question' : 'See your score';
       sub.disabled = false;
       sub.focus({ preventScroll: true });
     }
     function key(e) {
       if (e.target.closest && e.target.closest('input, select, textarea')) return;
-      if (!$('#q-submit')) return;
+      // Inline quizzes share the page with the lesson: only take keys while focus is in the quiz.
+      if (inline && !host.contains(document.activeElement)) return;
+      if (!q$('#q-submit')) return;
       var k = e.key.toUpperCase(), idx = 'ABCD'.indexOf(k);
       if (idx < 0 && '1234'.indexOf(e.key) >= 0) idx = +e.key - 1;
-      if (idx >= 0 && !answered && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); ctl.toggle(idx); $('#q-submit').disabled = ctl.selected().length !== items[i].q.ans.length; }
-      else if (e.key === 'Enter' && (!e.target.closest('button, a') || e.target.closest('.opt'))) { e.preventDefault(); if (!$('#q-submit').disabled) submit(); }
+      if (idx >= 0 && !answered && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); ctl.toggle(idx); q$('#q-submit').disabled = ctl.selected().length !== items[i].q.ans.length; }
+      else if (e.key === 'Enter' && (!e.target.closest('button, a') || e.target.closest('.opt'))) { e.preventDefault(); if (!q$('#q-submit').disabled) submit(); }
     }
     document.addEventListener('keydown', key);
-    current = { cleanup: function () { document.removeEventListener('keydown', key); if (stopCase) stopCase(); } };
+    function cleanup() { document.removeEventListener('keydown', key); if (stopCase) stopCase(); }
+    if (!inline) current = { cleanup: cleanup };
+
     function summary() {
-      var pct = items.length ? Math.round(100 * right / items.length) : 0;
-      view.innerHTML = '<h1>' + esc(cfg.title) + ': ' + right + ' / ' + items.length + '</h1>' +
-        '<p class="result ' + (pct >= 86 ? 'ok' : 'bad') + '">' + pct + '% correct. ' + (pct >= 86 ? 'That is at or above the real pass rate of 43/50 (86%).' : 'The real test needs 86% (43 out of 50).') + '</p>' +
-        (missed.length ? '<section class="card"><h2>Questions you missed</h2><p class="small">They are scheduled for review now, and will come back until you get them right on later days.</p><ul class="missed">' + missed.map(function (id) {
+      cleanup();
+      var n = items.length, pct = n ? Math.round(100 * right / n) : 0;
+      var fresh = items.filter(function (it) { return !wasSeen[it.q.id]; }).length;
+      var src = cfg.source, tp = cfg.topic || null;
+      TTStore.addQuiz({ at: Date.now(), src: src, topic: tp, right: right, n: n });
+      if (tp && (src === 'topic' || src === 'topicall' || src === 'lesson')) TTStore.markLesson(tp, 'quiz');
+      var hist = TTStore.load().quizzes.filter(function (r) { return r.src === src && r.topic === tp; }).slice(-6);
+      var cov = cfg.scopeIds ? TTStore.coverage(cfg.scopeIds) : null;
+      var H = inline ? 'h3' : 'h1';
+      var html = '<' + H + ' class="score-head" tabindex="-1">Your score: ' + right + ' out of ' + n + '</' + H + '>' +
+        '<div class="score-big ' + (pct >= 86 ? 'ok' : pct >= 70 ? 'mid' : 'bad') + '"><b>' + pct + '%</b><span>' +
+        (pct >= 86 ? 'At or above the real pass mark (86%, which is 43 out of 50).' : 'The real test needs 86% (43 out of 50). ' + (pct >= 70 ? 'You are getting close.' : 'Read the notes again for the ones you missed.')) + '</span></div>';
+      if (hist.length > 1) {
+        html += '<p class="trend small">Your last ' + hist.length + ' scores here: ' + hist.map(function (r, k) {
+          var p = Math.round(100 * r.right / r.n);
+          return (k === hist.length - 1 ? '<b>' : '') + r.right + '/' + r.n + (k === hist.length - 1 ? '</b>' : '') + ' <span class="muted">(' + p + '%)</span>';
+        }).join(' → ') + '</p>';
+      }
+      if (cov) {
+        var unseen = cov.total - cov.seen;
+        html += '<section class="card cov"><' + (inline ? 'h4' : 'h2') + '>Your progress in ' + esc(cfg.scopeName) + '</' + (inline ? 'h4' : 'h2') + '>' +
+          '<p class="small">' + (fresh ? fresh + ' of these ' + n + ' questions were new to you. ' : 'No new questions this time. ') +
+          'Seen <b>' + cov.seen + ' of ' + cov.total + '</b> · mastered <b>' + cov.mastered + '</b></p>' +
+          '<div class="cov-bar" role="img" aria-label="' + cov.seen + ' of ' + cov.total + ' seen, ' + cov.mastered + ' mastered"><span class="m" style="width:' + (100 * cov.mastered / (cov.total || 1)) + '%"></span><span class="s" style="width:' + (100 * (cov.seen - cov.mastered) / (cov.total || 1)) + '%"></span></div>' +
+          '<p class="small muted">Mastered means you got it right the last two or more times you saw it.</p>' +
+          '<p>' + (unseen > 0
+            ? unseen + ' question' + (unseen === 1 ? '' : 's') + ' you have not seen yet. Each new quiz brings some in, along with any you missed, until you have seen them all.'
+            : cov.mastered >= 0.9 * cov.total
+              ? 'You have seen every question and mastered nearly all of them. Keep this fresh with mixed practice and mock tests.'
+              : 'You have seen every question. Keep going: missed questions come back until you get them right, and right answers come back after longer gaps to check you still know them.') + '</p></section>';
+      }
+      if (missed.length) {
+        html += '<section class="card"><' + (inline ? 'h4' : 'h2') + '>Questions you missed</' + (inline ? 'h4' : 'h2') + '><p class="small">They come back in your next quiz, and again on later days until you get them right.</p><ul class="missed">' + missed.map(function (id) {
           var q = BYID[id];
-          return '<li><b>' + esc(q.q) + '</b><br>Answer: ' + q.ans.map(function (a) { return q.signOpts ? esc(TTSigns.byId[q.opts[a].t].name) : esc(q.opts[a].t); }).join(' and ') + '<br><span class="small">' + esc(q.opts[q.ans[0]].why) + '</span></li>';
-        }).join('') + '</ul><a class="btn primary" href="#/quiz/review">Retry missed questions now</a></section>' : '') +
-        '<div class="row"><a class="btn" href="#/quiz/mixed">Mixed practice</a><a class="btn" href="#/practice">Practice menu</a><a class="btn" href="' + cfg.back + '">Back</a></div>';
-      var h = view.querySelector('h1'); h.setAttribute('tabindex', '-1'); h.focus();
+          return '<li><b>' + esc(q.q) + '</b><br>Answer: ' + q.ans.map(function (a) { return q.signOpts ? esc(TTSigns.byId[q.opts[a].t].name) : esc(q.opts[a].t); }).join(' and ') + '<br><span class="small">' + esc(q.opts[q.ans[0]].why) + '</span>' +
+            (inline ? '' : '<br><a class="small" href="#/learn/' + q.topic + '">Revise this in the ' + esc(topicTitle(q.topic)) + ' lesson</a>') + '</li>';
+        }).join('') + '</ul></section>';
+      }
+      html += '<div class="row">' + (cfg.again ? '<button class="btn primary" type="button" data-a="again">' + (inline ? 'Take another quiz' : 'Another quiz like this') + '</button>' : '') +
+        (missed.length && !inline ? '<a class="btn" href="#/quiz/review">Review missed questions</a>' : '') +
+        (inline ? '' : '<a class="btn" href="#/practice">Practice menu</a><a class="btn" href="' + cfg.back + '">Back</a>') + '</div>';
+      host.innerHTML = html;
+      var again = q$('[data-a="again"]');
+      if (again) again.onclick = function () { cfg.again(); };
+      if (inline && host.getBoundingClientRect().top < 0) host.scrollIntoView({ block: 'start' });
+      q$('.score-head').focus({ preventScroll: inline });
     }
     render();
+    return cleanup;
   }
 
   /* ---------- mock exam ---------- */
@@ -558,6 +706,6 @@
   }
 
   // Expose for testing.
-  window.TTApp = { POOL: POOL, CASEQ: CASEQ, buildMock: buildMock, pickMixed: pickMixed, route: route };
+  window.TTApp = { POOL: POOL, CASEQ: CASEQ, buildMock: buildMock, pickMixed: pickMixed, pickRotation: pickRotation, studiedTopics: studiedTopics, route: route };
   route();
 })();

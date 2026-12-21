@@ -49,10 +49,10 @@
         '<div class="must"><p>You <b>MUST NOT</b> use a hand-held mobile phone, or a similar device such as a tablet, for any purpose while driving. This includes when you are stopped in traffic and when the device is offline. You <b>MUST NOT</b> use one while supervising a learner (Rule 149).</p>' +
         '<p>The only exceptions: calling 999 or 112 in a genuine emergency when it is unsafe or impractical to stop, and making a contactless payment while stationary.</p></div>' +
         '<p>Hands-free phones and sat navs are still distracting (Rule 150). Program the sat nav before you set off and stop somewhere safe to make or take calls. You can be prosecuted for not being in proper control even when hands-free.</p>' +
-        '<p>Other distractions include loud music, eating, arguing with passengers and reading maps (Rule 148). Pull up safely before you deal with them.</p>' +
+        '<p>Other distractions include loud music, eating, arguing with passengers, reading maps and adjusting the radio or other controls (Rule 148). Pull up safely before you deal with them.</p>' +
         '<h3>Tiredness</h3>' +
         '<ul><li>Don\'t start a long journey tired. A break of at least <b>15 minutes after every 2 hours</b> of driving is recommended (Rule 91).</li>' +
-        '<li>If you feel sleepy, stop somewhere safe. Never stop on the hard shoulder of a motorway for a rest.</li>' +
+        '<li>If you feel sleepy, stop somewhere safe. On a motorway, leave at the next exit or services. Never stop on the hard shoulder for a rest.</li>' +
         '<li>Fresh air and a short burst of caffeine with a 15-minute rest help only briefly. They do not replace sleep.</li>' +
         '<li>Fatigue crashes are most common on long, monotonous roads such as motorways, especially at night and in the early afternoon.</li></ul>' +
         '<h3>Vision</h3>' +
@@ -90,7 +90,8 @@
         '<ul><li>Give priority to buses pulling out from stops when it is safe (Rule 223).</li>' +
         '<li>Be patient with learner, new and older drivers (Rules 216–217).</li>' +
         '<li>Don\'t use the horn aggressively. You <b>MUST NOT</b> sound it while stationary, or between <b>11.30 pm and 7 am</b> in a built-up area, unless another road user poses a danger (Rule 112).</li>' +
-        '<li>Don\'t let others\' bad driving provoke you. Stay calm and let them go.</li></ul>' +
+        '<li>Don\'t let others\' bad driving provoke you. Stay calm and let them go.</li>' +
+        '<li>If another driver flashes their headlights at you, don\'t take it as an invitation to go. They may mean something else, or be signalling to someone else. Check it is safe yourself (Rule 111).</li></ul>' +
         '<h3>Emergency vehicles</h3>' +
         '<p>When you see or hear an emergency vehicle using flashing blue, red or green lights or sirens, help it pass, but do not break the law to do so: don\'t go through a red light, mount the kerb dangerously or stop on the brow of a hill (Rule 219).</p>' +
         '<h3>Crossings</h3>' +
@@ -178,7 +179,7 @@
         '<h3>Wind (Rules 232–233)</h3>' +
         '<p>Strong gusts affect high-sided vehicles, cyclists, motorcyclists and horse riders most. Watch for gaps between buildings, bridges and open stretches of road, and leave extra room when you pass them.</p>' +
         '<h3>Hills and bends</h3>' +
-        '<p>Brake before a bend, not in it. Going downhill, use a lower gear so engine braking helps control your speed. Overtaking uphill or near a bend needs more distance than you think.</p>',
+        '<p>Brake before a bend, while you are still travelling in a straight line, not in it. Going downhill, use a lower gear so engine braking helps control your speed. Overtaking uphill or near a bend needs more distance than you think.</p>',
       flash: [
         ['Total stopping distance at 30 mph?', '23 metres: 9 m thinking + 14 m braking (6 car lengths).'],
         ['Total stopping distance at 70 mph?', '96 metres: 21 m thinking + 75 m braking (24 car lengths).'],
@@ -288,7 +289,7 @@
         '<li>Trams cannot steer to avoid you and are almost silent. Don\'t drive in lanes reserved for trams. Take care crossing tram tracks, especially on two wheels (Rules 300–307).</li>' +
         '<li>Bus lanes: don\'t drive in one during its hours of operation unless signs allow it (Rule 141).</li></ul>' +
         '<h3>Slow vehicles</h3>' +
-        '<ul><li>Vehicles with a flashing amber beacon are slow-moving, such as tractors, gritters and breakdown or maintenance vehicles (Rule 225).</li>' +
+        '<ul><li>A flashing amber beacon warns that a vehicle is slow-moving or stopped, such as a tractor, gritter, or breakdown or maintenance vehicle, or that it is carrying an abnormal (very wide or long) load (Rule 225). Be ready to slow down.</li>' +
         '<li>Don\'t overtake a gritter or snow plough spreading salt unless it is safe and the road ahead is clear.</li>' +
         '<li>Expect slow farm vehicles on rural roads, and mud on the road near field entrances.</li></ul>' +
         '<h3>Emergency and incident vehicles (Rule 219)</h3>' +
@@ -330,6 +331,7 @@
         '<li>On single-track roads, pull into a passing place on your left, or wait opposite one on your right, to let oncoming traffic pass, or to let traffic behind overtake (Rule 155). Don\'t park in passing places (Rule 156).</li></ul>' +
         '<h3>Night and visibility</h3>' +
         '<ul><li>Use dipped headlights at night in built-up areas and in dull daytime weather. Dip main beam to avoid dazzling others (Rules 113–116).</li>' +
+        '<li>In the daytime, you <b>MUST</b> use headlights when visibility is seriously reduced, generally to less than 100 metres, for example in heavy rain, spray or fog (Rule 226).</li>' +
         '<li>If you are dazzled by oncoming headlights, slow down and stop if necessary.</li>' +
         '<li>Hazard warning lights: use them when stationary to warn of an obstruction. You <b>MUST NOT</b> use them while driving except on a motorway or unrestricted dual carriageway to warn traffic behind of a hazard ahead (Rule 116).</li></ul>' +
         '<h3>Road works and contraflows</h3>' +
@@ -467,7 +469,7 @@
         '<h3>Road markings</h3>' +
         '<ul><li>Markings across the road: a single solid white line is a stop line; a double broken line means give way.</li>' +
         '<li>Along the road: the more paint, the bigger the warning. Long dashes with short gaps are a hazard warning line.</li>' +
-        '<li>White zig-zags mark the approach to a pedestrian crossing. Yellow zig-zags outside schools mean no stopping during the times shown.</li>' +
+        '<li>White zig-zags mark the approach to a pedestrian crossing. Yellow zig-zags outside schools mean no stopping during the times shown, not even to drop off or pick up children.</li>' +
         '<li>Yellow lines along the kerb control waiting; yellow marks on the kerb control loading. Red lines mark red routes, where stopping is restricted.</li></ul>' +
         '<h3>Traffic lights and signals</h3>' +
         '<ul><li>Sequence: red → red and amber → green → amber → red.</li>' +
@@ -564,7 +566,7 @@
         '<li><b>C</b>ompressions: if they are not breathing normally, start CPR. For an adult, place the heel of one hand in the centre of the chest, the other hand on top, and press down about <b>5 to 6 cm</b>, about <b>twice a second</b>. Use gentler pressure for children and infants.</li></ul>' +
         '<ul><li><b>Bleeding:</b> apply firm pressure to the wound, using a clean pad if you can, without pressing on anything embedded in it.</li>' +
         '<li><b>Burns:</b> cool with clean, cold water or another non-toxic liquid for at least <b>20 minutes</b>. Don\'t remove anything stuck to the burn.</li>' +
-        '<li><b>Shock:</b> keep the casualty warm and reassure them. Don\'t give them anything to eat or drink.</li>' +
+        '<li><b>Shock:</b> keep the casualty warm and reassure them. Don\'t give them anything to eat or drink: they may need treatment such as an anaesthetic in hospital, and food or drink could make them sick or choke.</li>' +
         '<li>A casualty who is breathing and unconscious can be placed in the recovery position, if it is safe to move them, to keep the airway open.</li></ul>' +
         '<h3>Fire</h3>' +
         '<p>If your vehicle catches fire, pull over, switch off the engine, get everyone out and call 999. Don\'t open the bonnet: it lets in air that feeds the fire.</p>',
@@ -585,7 +587,7 @@
       summary: 'Safe loads, roof racks, passengers, pets and towing trailers and caravans.',
       lesson:
         '<h3>Your load (Rule 98)</h3>' +
-        '<ul><li>You <b>MUST NOT</b> overload your vehicle or trailer. Loads <b>MUST</b> be secure and must not stick out dangerously.</li>' +
+        '<ul><li>You <b>MUST NOT</b> overload your vehicle or trailer. Loads <b>MUST</b> be secure and must not stick out dangerously. As the driver, this is your responsibility.</li>' +
         '<li>Overloading affects braking, steering and stability, and strains tyres and suspension.</li>' +
         '<li>Adjust tyre pressures and the aim of your headlights for a heavy load, as the handbook says.</li>' +
         '<li>Roof racks and boxes: keep the load light and secure. They make the car less stable in wind and use more fuel. Remove them when not needed.</li>' +
@@ -597,6 +599,7 @@
         '<ul><li>If you passed your car test on or after 1 January 1997, you can tow a trailer with a maximum authorised mass (MAM) of up to <b>3,500 kg</b>. Before 1997, you can usually drive a combined vehicle and trailer of up to 8,250 kg MAM.</li>' +
         '<li>Trailers over 750 kg loaded need their own brakes. A breakaway cable or secondary coupling is required.</li>' +
         '<li>Fit suitable towing mirrors if the trailer or caravan is wider than the rear of your car.</li>' +
+        '<li>Before you set off, check that the load is secure and evenly spread, the coupling and breakaway cable are attached, and the trailer\'s lights and indicators work.</li>' +
         '<li>Speed limits for a car with a trailer or caravan: 50 mph on single carriageways, 60 mph on dual carriageways and motorways. You <b>MUST NOT</b> use the right-hand lane of a motorway with three or more lanes (Rules 124 and 265).</li>' +
         '<li>Load a caravan with heavy items low and over the axle. Get the nose weight right, as the manufacturer advises. A stabiliser helps but does not replace a well-loaded caravan.</li></ul>' +
         '<h3>Snaking</h3>' +
