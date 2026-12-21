@@ -954,6 +954,20 @@ export const verificationTokens = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Theory test sync: the GB driving theory test course on badoo.net/theory-test
+// signs in through Throughline's Google login and saves its study progress here,
+// one JSON document per user. Learners who sign in only for the theory test get
+// a users row but no athlete record (see auth.ts). Deleting the user deletes it.
+// ---------------------------------------------------------------------------
+export const theoryProgress = pgTable('theory_progress', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  data: jsonb('data').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
 // Notifications: append-only log of proactive nudges actually sent. Doubles as
 // the dedup ledger — the nudge sender checks "did we already send today?" here.
 // ---------------------------------------------------------------------------

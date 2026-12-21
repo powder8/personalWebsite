@@ -14,7 +14,7 @@
  * (adminAnalyticsLogic) rather than dialect-sensitive SQL — the same code runs
  * on PGlite locally and Neon in prod.
  */
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, ne, or } from 'drizzle-orm';
 import type { DB } from '@/db';
 import {
   athletes,
@@ -112,7 +112,14 @@ export async function getAdminAnalytics(
         onboardedAt: athletes.onboardedAt,
       })
       .from(athletes),
-    db.select({ id: users.id }).from(users),
+    // Signed-up users of Throughline itself: those with an athlete record or a
+    // console role. Theory test learners (badoo.net/theory-test sync) sign in
+    // through the same login but have neither, so they are not counted.
+    db
+      .selectDistinct({ id: users.id })
+      .from(users)
+      .leftJoin(athletes, eq(athletes.userId, users.id))
+      .where(or(isNotNull(athletes.id), ne(users.role, 'athlete'))),
     db
       .select({ provider: connectedAccounts.provider, status: connectedAccounts.status, athleteId: connectedAccounts.athleteId })
       .from(connectedAccounts),

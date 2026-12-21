@@ -57,6 +57,7 @@
     else if (h[0] === 'quiz') startQuiz(h[1], h[2]);
     else if (h[0] === 'mock') mockIntro();
     else if (h[0] === 'hazard') TTHazard.menu(view);
+    else if (h[0] === 'account') account();
     else home();
     window.scrollTo(0, 0);
     var hd = view.querySelector('h1');
@@ -105,9 +106,19 @@
       '<li><b>Spaced repetition:</b> a question you miss comes back straight away, then after 1, 3, 7, 16 and 35 days as you get it right.</li>' +
       '<li><b>Interleaving:</b> mixed practice draws from the topics you have studied, weighted towards your weak areas.</li><li><b>Full coverage:</b> each quiz brings in questions you have not seen yet, so over time you meet every question in the bank.</li>' +
       '<li><b>Feedback:</b> every option has an explanation, with the Highway Code rule behind it.</li></ul>' +
-      '<p class="small">Progress is saved in this browser only. <button class="linkish" id="reset">Reset all progress</button></p></section>';
+      '<p class="small">' + (window.TTSync && TTSync.state().user ? 'Progress is saved in this browser and synced to your account. ' : 'Progress is saved in this browser' + (window.TTSync && TTSync.available() ? ': <a href="#/account">sign in to sync it across devices</a>. ' : '. ')) + '<button class="linkish" id="reset">Reset all progress</button></p></section>';
     $('#reset').onclick = function () {
-      if (window.confirm('Delete all your saved progress on this device? This cannot be undone.')) { TTStore.reset(); route(); }
+      var synced = window.TTSync && TTSync.state().user;
+      if (!window.confirm(synced
+        ? 'Delete all your progress on this device and your synced progress? This cannot be undone.'
+        : 'Delete all your saved progress on this device? This cannot be undone.')) return;
+      if (!synced) { TTStore.reset(); route(); return; }
+      // Delete the synced copy first, or the next sync would merge it back.
+      TTSync.pause();
+      TTSync.deleteRemote().then(function () { TTStore.reset(); route(); TTSync.syncNow(); }, function (e) {
+        window.alert('Could not delete your synced progress: ' + e.message + ' Nothing was deleted.');
+        TTSync.syncNow();
+      });
     };
   }
 
@@ -578,6 +589,83 @@
     return cleanup;
   }
 
+  /* ---------- account and sync ---------- */
+  function account() {
+    var st = window.TTSync ? TTSync.state() : { status: 'off' };
+    var when = st.lastSync ? new Date(st.lastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+    var html = '<h1>Account</h1>';
+    if (st.status === 'off') {
+      html += '<p class="lede">Your progress is saved in this browser. Syncing across devices works on badoo.net.</p>';
+    } else if (st.status === 'checking') {
+      html += '<p class="lede">Checking whether you are signed in…</p>';
+    } else if (!st.user) {
+      html += '<p class="lede">Your progress is saved in this browser only. Sign in to keep it in step across your phone, tablet and computer.</p>' +
+        '<section class="card"><h2>Sync with Google sign-in</h2><ul class="small">' +
+        '<li>Optional. Everything works without it.</li>' +
+        '<li>We store your name, email address and study progress, only so we can give your progress back on another device.</li>' +
+        '<li>Sign-in is handled by Throughline, the coaching app on this site. It does not give you a Throughline account.</li>' +
+        '<li>When you sign in, the progress on this device is added to your synced progress.</li>' +
+        '<li>Until you choose to sign in, this course never contacts the sign-in service.</li></ul>' +
+        '<div class="row"><a class="btn primary" data-signin href="' + esc(TTSync.signInUrl()) + '">Sign in with Google</a></div>' +
+        '<p class="small muted"><a href="' + esc(TTSync.privacyUrl()) + '" target="_blank" rel="noopener">Privacy policy</a></p></section>' +
+        (st.error ? '<p class="small bad">' + esc(st.error) + '</p>' : '');
+    } else {
+      html += '<p class="lede">Signed in as <b>' + esc(st.user.email || st.user.name || 'you') + '</b>. Your progress syncs across the devices where you sign in.</p>' +
+        '<section class="card"><h2>Sync</h2><p>' +
+        (st.status === 'syncing' ? 'Syncing…' : st.status === 'error' ? '<span class="bad">Last sync failed: ' + esc(st.error || '') + '</span>' : 'Synced' + (when ? ' at ' + when : '') + '.') +
+        '</p><div class="row"><button class="btn" type="button" id="ac-sync">Sync now</button>' +
+        '<a class="btn" href="' + esc(TTSync.accountUrl()) + '">Sign out</a></div>' +
+        '<p class="small muted">Signing out keeps your progress on this device.</p></section>';
+    }
+    html += '<section class="card"><h2>Your data</h2><div class="row"><button class="btn" type="button" id="ac-dl">Download my progress</button></div>' +
+      '<p class="small muted">A JSON file of everything this course has saved about your study.</p>' +
+      (st.user ? '<div class="row"><button class="btn" type="button" id="ac-del">Delete synced progress</button>' +
+        (st.user.learner ? '<button class="btn" type="button" id="ac-delacct">Delete my sign-in and synced progress</button>' : '') + '</div>' +
+        '<p class="small muted">Deleting synced progress keeps the copy on this device. ' +
+        (st.user.learner ? 'Deleting your sign-in also signs you out.' : 'Your sign-in is a Throughline account: delete it in Throughline\'s settings.') + '</p><p class="small" id="ac-msg" role="status"></p>' : '') +
+      '</section>';
+    view.innerHTML = html;
+    var signInLink = $('a.btn.primary[data-signin]');
+    if (signInLink) signInLink.onclick = function () { TTSync.startSignIn(); };
+    var msg = function (t) { var m = $('#ac-msg'); if (m) m.textContent = t; };
+    if ($('#ac-sync')) $('#ac-sync').onclick = function () { TTSync.syncNow(); };
+    $('#ac-dl').onclick = function () {
+      var blob = new Blob([JSON.stringify(TTStore.load(), null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'theory-test-progress.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    };
+    if ($('#ac-del')) $('#ac-del').onclick = function () {
+      if (!window.confirm('Delete your synced progress? The copy on this device stays.')) return;
+      TTSync.pause();
+      TTSync.deleteRemote().then(function () { msg('Synced progress deleted. If you stay signed in, this device\'s progress syncs again the next time you open the course.'); }, function (e) { msg(e.message); });
+    };
+    if ($('#ac-delacct')) $('#ac-delacct').onclick = function () {
+      if (!window.confirm('Delete your sign-in and synced progress? You will be signed out. The copy on this device stays.')) return;
+      TTSync.pause();
+      TTSync.deleteRemote('account').then(function () { route(); }, function (e) { msg(e.message); });
+    };
+  }
+
+  /* Header link shows the sync status. */
+  function syncLabel(st) {
+    var a = document.getElementById('tt-acct'); if (!a) return;
+    a.hidden = st.status === 'off';
+    a.textContent = st.user ? (st.status === 'error' ? 'Account (sync error)' : 'Account') : st.status === 'checking' ? 'Account' : 'Sign in';
+  }
+  if (window.TTSync) {
+    syncLabel(TTSync.state());
+    TTSync.onChange(function (st) {
+      syncLabel(st);
+      if ((location.hash || '').indexOf('#/account') === 0) account();
+    });
+  }
+  /* Re-render after a sync brought in progress from another device, but only on
+     overview pages: never in the middle of a quiz, mock test or lesson. */
+  function refresh() {
+    var h = (location.hash || '#/').slice(2).split('/');
+    if (!h[0] || (h[0] === 'learn' && !h[1]) || h[0] === 'practice' || h[0] === 'account') route();
+  }
+
   /* ---------- mock exam ---------- */
   function mockIntro() {
     var hist = TTStore.load().mocks.slice(-5).reverse();
@@ -706,6 +794,6 @@
   }
 
   // Expose for testing.
-  window.TTApp = { POOL: POOL, CASEQ: CASEQ, buildMock: buildMock, pickMixed: pickMixed, pickRotation: pickRotation, studiedTopics: studiedTopics, route: route };
+  window.TTApp = { POOL: POOL, CASEQ: CASEQ, buildMock: buildMock, pickMixed: pickMixed, pickRotation: pickRotation, studiedTopics: studiedTopics, route: route, refresh: refresh };
   route();
 })();

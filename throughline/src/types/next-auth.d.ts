@@ -8,6 +8,8 @@ declare module 'next-auth' {
       id: string;
       role: 'admin' | 'coach' | 'athlete';
       athleteId: string | null;
+      /** Signed in only for the badoo.net theory test: no athlete record. */
+      learner?: boolean;
     } & DefaultSession['user'];
   }
 }
@@ -16,5 +18,6 @@ declare module 'next-auth/jwt' {
   interface JWT {
     role?: 'admin' | 'coach' | 'athlete';
     athleteId?: string | null;
+    learner?: boolean;
   }
 }
