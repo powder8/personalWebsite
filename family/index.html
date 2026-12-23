@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Family archive</title>
+<link rel="stylesheet" href="archive.css">
+<script defer src="archive.js"></script>
+</head>
+<body>
+<div id="gate">
+  <div class="cover">
+    <div class="plate">
+      <p class="caps">A family history</p>
+      <svg viewBox="0 0 360 320" aria-hidden="true">
+        <defs>
+          <g id="twig" fill="currentColor">
+            <path d="M0 0Q2-32 18-64Q6-32 0 0M6-26L-10-47L7-29M13-48L33-58L13-47"/>
+            <path d="M-9-45Q-25-48-25-68Q-7-63-9-45M-1-35Q-16-35-24-44Q-8-49-1-35M16-60Q11-79 27-91Q33-72 16-60M14-57Q1-63 2-77Q18-68 14-57M27-55Q34-72 52-67Q41-52 27-55M10-38Q20-52 37-44Q25-32 10-38M5-25Q13-34 26-25Q14-20 5-25"/>
+          </g>
+          <g id="limb">
+            <path d="M176 245Q177 205 146 170Q128 147 126 102Q124 142 136 164Q107 146 90 145Q164 174 176 245M158 218Q147 205 122 199Q89 188 79 173Q85 188 113 198Q81 198 68 216Q90 197 120 202Q145 205 158 218" fill="currentColor"/>
+            <use href="#twig" transform="translate(128 124) rotate(-27) scale(.92)"/>
+            <use href="#twig" transform="translate(108 153) rotate(-61) scale(.84)"/>
+            <use href="#twig" transform="translate(94 188) rotate(-68) scale(.83)"/>
+            <use href="#twig" transform="translate(100 200) rotate(-111) scale(.74)"/>
+            <use href="#twig" transform="translate(143 171) rotate(-7) scale(.74)"/>
+            <use href="#twig" transform="translate(127 203) rotate(-40) scale(.55)"/>
+          </g>
+        </defs>
+        <circle cx="180" cy="156" r="146" fill="none" stroke="currentColor" opacity=".42" stroke-dasharray="1 4"/>
+        <circle cx="180" cy="156" r="153" fill="none" stroke="currentColor" opacity=".32"/>
+        <use href="#limb"/><use href="#limb" transform="translate(360 0) scale(-1 1)"/>
+        <use href="#twig" transform="translate(176 107) rotate(-12) scale(.98)"/>
+        <path fill="currentColor" d="M117 274Q173 262 172 234Q170 193 177 161L178 95Q185 163 186 218Q182 265 242 274Q208 274 190 262L208 281L180 263L157 282L169 264Q148 275 117 274"/>
+        <path d="M110 275Q72 255 31 273M250 275Q298 255 329 273M145 280H77M215 280H283M168 287H129M192 287H231" fill="none" stroke="currentColor"/>
+      </svg>
+      <p class="caps">The private collection</p>
+    </div>
+    <div class="entry">
+      <h1>Family archive</h1>
+      <p>Follow the family tree, read individual stories and explore the records behind them.</p>
+      <form id="open" autocomplete="off">
+        <label for="secret" class="caps">Family key</label>
+        <input id="secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" maxlength="100">
+        <button type="submit" class="solid">Open archive <span aria-hidden="true">→</span></button>
+        <button id="choose" type="button">Choose a key file instead</button>
+        <input hidden id="file" type="file" accept=".txt,text/plain">
+        <div role="alert" id="error"></div>
+      </form>
+      <small>The key stays in this browser tab. Reloading the page locks the archive.</small>
+      <noscript>Enable JavaScript in this browser to open the archive.</noscript>
+    </div>
+  </div>
+</div>
+<div id="book" hidden>
+  <header>
+    <div class="wrap top">
+      <button id="brand" aria-label="Go to the starting person"></button>
+      <div class="tools"><a id="download" download="Family-history.pdf">Download PDF ↓</a><button id="lock">Lock</button></div>
+    </div>
+    <div class="wrap nav">
+      <nav aria-label="Archive sections">
+        <button data-tab="tree">Family tree</button><button data-tab="cousins">Ten cousins</button><button data-tab="index">People</button><button data-tab="records">Sources</button>
+      </nav>
+      <div class="finder">
+        <input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Search people" placeholder="Find a name or nickname…">
+        <div id="results" hidden></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1"></main>
+  <footer class="wrap"><span class="caps">Private family edition</span><span>23 December 2026</span></footer>
+</div>
+</body></html>
