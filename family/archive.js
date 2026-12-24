@@ -21,7 +21,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=2',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=3',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -38,7 +38,7 @@ async function unlock(value){
     $('#brand').textContent=data.title;
     $('#gate').hidden=true;
     $('#book').hidden=false;
-    sheet=0;zoom=1;render('map',active);
+    sheet=0;zoom=1;sessionStart();
   }catch(e){
     if(stage===2){lock();err('The archive could not be displayed. Refresh this page to load the latest version.');return;}
     err(stage===0?'The archive could not load. Check the connection and try again.':'This key did not open the archive. Check the key file and try again.');
@@ -54,7 +54,7 @@ $('#file').onchange=async e=>{
 };
 function lock(){
   if(pdfUrl)URL.revokeObjectURL(pdfUrl);
-  pdfUrl=undefined;data=null;people=null;page=null;active=null;historyStack.length=0;
+  pdfUrl=undefined;data=null;people=null;page=null;active=null;historyStack.length=0;forward=[];viewHistory=[];trail='';storyKey='';
   $('#book').hidden=true;$('#gate').hidden=false;
   $('#brand').textContent='';$('#download').removeAttribute('href');
   main.replaceChildren();clearSearch();err('');$('#secret').value='';$('#file').value='';
@@ -77,30 +77,6 @@ const source=n=>{
   return '<div class="source"><span>['+n+']</span><div>'+label+(desc?'<p>'+h(desc)+'</p>':'')+'</div></div>';
 };
 const read=(p,text)=>'<a href="'+pdfUrl+'#page='+parseInt(p,10)+'" target="_blank" rel="noopener noreferrer">'+h(text)+' ↗</a>';
-function chart(id){
-  const current=person(id), parents=current.parents, spouse=partners(id), kids=children(id), siblings=sibs(id), step=stepParents(id), sc=stepKids(id);
-  const expected=parents.length?parents.some(x=>data.provisional?.some(([a,b])=>a===x&&b===id)):false;
-  const possible=kids.some(x=>data.provisional?.some(([a,b])=>a===id&&b===x));
-  const line='<div class="stem" aria-hidden="true"></div>';
-  return '<aside class="map" aria-label="Close relatives">'+
-    (parents.length?tier(expected?'Parents · family account':parents.length===1?'Recorded parent':'Parents',parents,'parents')+line:'')+
-    '<div class="focus">'+name(id)+'<small>Selected person</small></div>'+
-    (kids.length?line+tier(possible?'Children · family account':kids.length===1?'Child':'Children',kids,'children'):'')+
-    (step.length?'<div class="extras">'+tier(data.headings[step[0]]||'Stepparent',step,'step-parents')+'</div>':'')+
-    (sc.length?'<div class="stem step"></div>'+tier('Stepchildren',sc,'step-children'):'')+
-    (spouse.length?'<div class="extras">'+tier(spouse.length>1?'Spouses':'Spouse on record',spouse,'spouse')+'</div>':'')+
-    (siblings.length?'<div class="extras">'+tier(siblings.length===1?'Sibling':'Siblings',siblings,'siblings')+'</div>':'')+
-    familyNotes(id)+'</aside>';
-}
-function chapters(){
-  return '<section class="chapters"><h2>Stories from the archive</h2><div class="grid">'+data.chapters.map(([title,desc,p,id])=>'<div class="chapter"><span class="caps">Page '+p+'</span><h3>'+read(p,title)+'</h3><p>'+h(desc)+'</p><small><button data-id="'+id+'">View '+name(id)+' →</button></small></div>').join('')+'</div></section>';
-}
-function tree(id){
-  const q=person(id);
-  return '<div class="spread"><article class="profile"><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1><div class="prose">'+q.bio.split('\n\n').map(p=>'<p>'+h(p)+'</p>').join('')+'</div>'+
-    '<div class="footlinks">'+read(q.pages,'Read the history · pp. '+q.pages)+'<button class="light" data-location="'+id+'">Find on map →</button></div>'+
-    stories(id)+'<details><summary>Sources and notes ('+q.sources.length+')</summary>'+q.sources.map(source).join('')+'</details></article>'+chart(id)+'</div>'+chapters();
-}
 const intro=(label,title,text)=>'<div class="intro"><p class="caps">'+h(label)+'</p><h1>'+h(title)+'</h1><p>'+h(text)+'</p></div>';
 function cousins(){
   return intro('Family groups','The ten cousins','The five sisters and their children, grouped by mother. Choose any name to explore that person’s family.')+
@@ -108,10 +84,6 @@ function cousins(){
       const kids=children(id), adults=partners(id).sort((a,b)=>stepKids(a).length-stepKids(b).length);
       return '<div class="family" data-family="'+id+'"><div><button class="link" data-id="'+id+'">'+name(id)+'</button>'+adults.map(spouse=>'<small><button data-id="'+spouse+'">'+name(spouse)+(stepKids(spouse).length?' · stepfather':'')+'</button></small>').join('')+'</div><div class="tier">'+kids.map(node).join('')+'</div></div>';
     }).join('')+'</div><div class="footlinks">'+read(20,'See the printed chart')+'</div>';
-}
-function index(){
-  return intro(data.subtitle,'People','Browse '+people.length+' entries by first name. The starting person is '+person(data.home).name+'. One entry preserves a place for a child whose name is unknown.')+
-    '<div class="grid">'+[...people].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>personButton(p.id)).join('')+'</div>';
 }
 function records(){
   return intro('Research register','Sources and notes','The numbers match the family history. External links open the published source or its catalogue. Private documents are described here and remain in the family archive.')+'<div class="records">'+Object.keys(data.refs).map(source).join('')+'</div>';
@@ -146,9 +118,9 @@ function diagram(i){
   rows.push(row);
   return '<g data-id="'+id+'" class="member '+(id===active?'selected':'')+'" role="button" tabindex="0" aria-label="'+name(id)+'" transform="translate(0 '+(44*n)+')"><title>'+name(id)+'</title><rect width="168" height="44" rx="5"/><text text-anchor="middle" x="84" y="'+(rows.length===1?27:18)+'">'+rows.map((line,j)=>'<tspan x="84" dy="'+(j?16:0)+'">'+h(line)+'</tspan>').join('')+'</text></g>'
  }).join('')+'</g>').join('');
- const tabs=data.maps.map(([lab],j)=>'<button data-sheet="'+j+'" aria-pressed="'+(i===j)+'">'+h(lab)+'</button>').join('');
+ const tabs='<button data-tab="cousins">Cousin list</button>'+data.maps.map(([lab],j)=>'<button data-sheet="'+j+'" aria-pressed="'+(i===j)+'">'+h(lab)+'</button>').join('');
  return '<div class="mapnav" aria-label="Family maps">'+tabs+'</div><div class="maptitle"><div><h1>'+h(title)+'</h1><p>'+h(desc)+'</p></div><div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Fit</button><button id="plus" aria-label="Zoom in">+</button></div></div><div class="viewport" tabindex="0" aria-label="Scrollable family tree"><svg id="familygraph" role="group" aria-label="'+h(title)+'" viewBox="0 0 1080 '+H+'" xmlns="http://www.w3.org/2000/svg">'+lines+cards+'</svg></div>'+
- (extra?'<section class="extrashelf"><h2>'+(i===3?'Oregon family circle':i===6?'Norman’s brothers':'Related profiles')+'</h2><div class="grid">'+extra.map(personButton).join('')+'</div></section>':'')+quickGallery();
+ (extra?'<section class="extrashelf"><h2>'+(i===3?'Extended family':i===6?'Brothers':'Related profiles')+'</h2><div class="grid">'+extra.map(personButton).join('')+'</div></section>':'')+quickGallery();
 }
 function fit(reset=false){
  const graph=$('#familygraph'),frame=$('.viewport');
@@ -168,7 +140,7 @@ function artwork(p){
  return '<svg viewBox="0 0 280 180" aria-hidden="true"><path d="'+accents[p]+'" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
 }
 function quickGallery(){
- const featured=[0,1,5,7];
+ const featured=[0,1,5,9];
  return '<section class="chapters"><h2>From the collection</h2><div class="teasers">'+featured.map(i=>{
   const [label,,title,,plate]=data.gallery[i];
   return '<button data-exhibit="'+i+'"><span class="illustration '+plate+'">'+artwork(plate)+'</span><span class="caps">'+h(label)+'</span><span class="link">'+h(title)+'</span></button>';
@@ -181,27 +153,141 @@ function gallery(){
    return '<section tabindex="-1" id="ex'+i+'" class="exhibit"><div><a class="print" href="'+h(links[0][2])+'" target="_blank" rel="noopener noreferrer" aria-label="Open '+h(links[0][0])+'">'+visual+'</a><button class="by" data-id="'+id+'">'+name(id)+' →</button></div><div><p class="caps">'+h(label)+'</p><h2>'+h(title)+'</h2><p class="prose">'+h(desc)+'</p><div class="out">'+links.map(([a,b,u])=>'<a href="'+h(u)+'" rel="noreferrer noopener" target="_blank"><span>'+h(a)+' ↗</span><small>'+h(b)+'</small></a>').join('')+'</div></div></section>';
  }).join('');
 }
-function familyNotes(id){
- let other=data.groups.filter(g=>g.ids.includes(id)).map(g=>'<div class="extras">'+tier(g.label,g.ids.filter(x=>x!==id))+'</div>').join('');
- return other;
+const stamp=id=>{
+ const pub=(data.short[id]||person(id).name).split(' · ')[0].replace(/[“”]/g,'').trim().split(/\s+/);
+ return h((pub[0][0]+(pub.length>1?pub.at(-1)[0]:'')).toUpperCase());
+};
+const portrait=id=>'<span aria-hidden="true" class="seal c'+(person(id).name.charCodeAt(0)%5)+'">'+stamp(id)+'</span>';
+const chip=id=>'<button class="relative" data-id="'+id+'">'+portrait(id)+'<span>'+name(id)+'</span></button>';
+const badges=ids=>ids.map(chip).join('');
+const storyFor=key=>data.stories.find(s=>s.key===key);
+const isLead=id=>data.research.includes(id);
+const gName=id=>h(data.short[id]||person(id).name);
+function route(id){
+ const first=isLead(id)?data.research.at(-1):data.home;
+ if(id===first)return [id];
+ const queue=[[first]], visited=new Set([first]);
+ for(const path of queue){
+  const x=path.at(-1);
+  for(const next of [...person(x).parents,...children(x),...sibs(x),...partners(x),...stepParents(x),...stepKids(x)]){
+   if(visited.has(next))continue;
+   if(next===id)return path.concat(next);
+   visited.add(next);queue.push(path.concat(next));
+  }
+ }
+ return [id];
 }
-function stories(id){
- let list=data.gallery.map((v,i)=>[v,i]).filter(([v])=>v[1]===id);
- return list.map(([[lab,,title],i])=>'<button class="storylink" data-exhibit="'+i+'"><span class="caps">'+h(lab)+'</span><span class="link">'+h(title)+' →</span></button>').join('');
+function pathline(id){
+ const list=route(id);
+ const label=isLead(id)?'Research branch':list.length===1&&id!==data.home?'Family group':'Family path';
+ return '<div class="pathline"><span>'+label+'</span>'+list.map((x,i)=>'<button data-id="'+x+'" '+(i===list.length-1?'aria-current="true"':'')+'>'+gName(x)+'</button>').join('<i>›</i>')+'</div>';
 }
-
-function render(tab,id,view=sheet){
-  sheet=view;
-  page=tab;active=id;clearSearch();
-  for(const b of document.querySelectorAll('nav button'))if(b.dataset.tab===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-  const back='<button id="back" '+(historyStack.length?'':'disabled')+'>← Back</button>';
-  main.innerHTML='<div class="bar">'+back+'<button id="start">Map from '+name(data.home)+' ↗</button></div>'+({tree,cousins,index,records,map:()=>diagram(sheet),gallery})[page](id);
-  if(page==="map")fit(true);
-  main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
+const treeTile=(x,compact=false)=>'<button class="tile '+(compact?'mini':'')+'" data-id="'+x+'" title="'+name(x)+'">'+portrait(x)+'<span>'+gName(x)+'</span></button>';
+function lines(id){
+ const current=person(id),parents=current.parents,kids=children(id),sib=sibs(id),partnersHere=partners(id),step=stepParents(id),sc=stepKids(id);
+ const possible=(a,b)=>data.provisional.some(([x,y])=>x===a&&y===b);
+ const top=parents.length?'<div class="caps treecap">'+(parents.some(a=>possible(a,id))?'Parents · family account':parents.some(a=>person(a).parents.length)?'Grandparents & parents':parents.length===1?'Recorded parent':'Parents')+'</div><div class="treeparents '+(parents.length===1?'one':'')+'">'+parents.map(a=>{
+  const gp=person(a).parents;
+  return '<div class="parentbranch">'+(gp.length?'<div class="grand">'+gp.map(x=>treeTile(x,true)).join('')+'</div><div class="string '+(gp.some(x=>possible(x,a))?'tent':'')+'"></div>':'')+treeTile(a)+'</div>';
+ }).join('')+'</div><div class="bridge '+(parents.length===2?'two':'')+'"></div>':'';
+ const bottom=kids.length?'<div class="string"></div><div class="caps treecap">'+(kids.some(x=>possible(id,x))?'Children · family account':kids.length>1?'Children':'Child')+'</div><div class="kidrow children">'+kids.map(x=>treeTile(x)).join('')+'</div>':'';
+ const line=(label,ids,cl)=>ids.length?'<div class="relation '+cl+'"><h3 class="caps">'+h(label)+'</h3><div>'+badges(ids)+'</div></div>':'';
+ const others=data.groups.filter(g=>g.ids.includes(id)).map(g=>line(g.label,g.ids.filter(x=>x!==id),'circle')).join('');
+ const preset=data.maps.findIndex(m=>m[4].some(n=>n.slice(2).includes(id))||m[6]?.includes(id));
+ return '<section class="connections" aria-label="Explore relatives"><div class="panelhead"><h2>Family tree</h2><button class="light" data-sheet="'+Math.max(0,preset)+'">Branch map ↗</button></div>'+
+  '<div class="canopy">'+top+'<div class="selectedcard">'+portrait(id)+'<div><small>Selected</small>'+name(id)+'</div></div>'+bottom+'</div>'+
+  '<div class="relatives">'+line(partnersHere.length===1?'Spouse':'Spouses',partnersHere,'spouse')+line(data.headings[step[0]]||'Stepparent',step,'step-parents')+
+  line('Stepchildren',sc,'step-children')+line(sib.length===1?'Sibling':'Siblings',sib,'siblings')+others+'</div>'+
+  '<div class="switches"><button data-tab="cousins">Ten cousins</button><button data-sheet="3">'+h(data.maps[3][0])+'</button><button data-story="plymouth">'+h(data.maps[7][0])+'</button></div></section>';
 }
-function go(tab,id=active,view=sheet){
-  if(tab!==page||active!==id||view!==sheet){historyStack.push([page,active,sheet]);if(historyStack.length>150)historyStack.shift();}
-  render(tab,id,view);
+const evidence=(refs,label='Sources')=>'<details><summary>'+label+' · '+refs.length+'</summary>'+refs.map(source).join('')+'</details>';
+const plateIndex={fog:0,art:0,crystal:1,radio:3,oregon:4,pigeons:5,norm:6,plymouth:7,frances:8,harvard:9,reports:9};
+function evidencePath(){
+ const rows=data.proof.map(([id,title,note])=>{
+  if(id==='?')return '<li class="missing"><b>'+h(title)+'</b>'+h(note)+'</li>';
+  const content='<span><strong>'+(id?name(id):h(title))+'</strong><small>'+h(note)+'</small></span>';
+  return '<li><button '+(id?'data-id="'+id+'"':'data-exhibit="7"')+'>'+(id?portrait(id):'<span class="seal c1" aria-hidden="true">WB</span>')+content+'<i>›</i></button></li>';
+ });
+ return '<section class="proofpath"><div class="caps">Proposed line · two gaps</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">Research tree ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('34','View original page')+'</div></section>';
+}
+function articleBlock(k,expanded=false){
+ const s=storyFor(k),idx=plateIndex[k];
+ const blocks=s.items.map(([a,b])=>'<section class="storypart"><h3>'+h(a)+'</h3><p>'+h(b).replace(/\[[\d, –-]+\]/g,m=>'<sup>'+m+'</sup>')+'</p></section>').join('');
+ const mark=k==='harvard'||k==='reports'?'<div class="actions">'+read('34','View original page')+'<button data-exhibit="9">Both reports ↗</button></div>':idx===undefined?'':'<button class="evidenceLink" data-exhibit="'+idx+'">'+artwork(s.plate)+'<span>Explore original records ↗</span></button>';
+ return '<article class="longread"><div class="caps">'+h(s.tag)+'</div><h2>'+h(s.title)+'</h2><p class="deck">'+h(s.deck)+'</p>'+(k==='plymouth'?evidencePath():'')+mark+
+  blocks+'<div class="storyfamily"><div class="caps">Explore people in this story</div>'+badges([...new Set([s.who,...s.related])])+'</div>'+
+  evidence(s.refs,'Story sources')+'</article>';
+}
+const preview=(s,small=false)=>'<button class="preview '+(small?'reduced':'')+'" data-story="'+h(s.key)+'"><span class="illustration '+s.plate+'">'+artwork(s.plate)+'</span><span class="copy"><span class="caps">'+h(s.tag)+'</span><strong>'+h(s.title)+'</strong>'+(small?'':'<span class="synopsis">'+h(s.deck)+'</span>')+'</span></button>';
+function tree(id){
+ const q=person(id), chapters=q.stories, links=data.gallery.map((g,i)=>[g,i]).filter(([g])=>g[1]===id);
+ const branch=isLead(id)?'<aside class="caution">North Brookfield research family. The link to the present family is unproved. <button data-sheet="7">See the evidence map →</button></aside>':'';
+ const bio='<div class="prose">'+q.bio.split('\n\n').map(b=>'<p>'+h(b)+'</p>').join('')+'</div>';
+ const other=chapters.slice(1).map(key=>preview(storyFor(key),true)).join('');
+ return '<div class="mobileview"><button data-mobile="tree" aria-pressed="true">Tree</button><button data-mobile="bio" aria-pressed="false">Read profile</button></div><div class="explorer" data-mode="tree">'+lines(id)+
+   '<section class="dossier profile" aria-label="Person and stories">'+branch+'<div class="identity">'+portrait(id)+'<div><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1></div></div>'+bio+
+   '<div class="actions"><button class="mainact" data-scroll="reading">Read '+chapters.length+(chapters.length===1?' family story':' family stories')+' ↓</button><button data-scroll="proof">'+q.sources.length+(q.sources.length===1?' source':' sources')+'</button>'+
+   (links.length?'<button data-exhibit="'+links[0][1]+'">Gallery ↗</button>':'')+'</div>'+
+   '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+articleBlock(chapters[0])+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
+   '<div id="proof">'+evidence(q.sources,'Profile sources')+read(q.pages,'Read the book · pp. '+q.pages)+'</div></section></div>';
+}
+function collection(){
+ return intro('Family library','Stories','Choose a story to read it here. Each one links to people in the tree and the records behind the account.')+
+   '<div class="shelf">'+['start','plymouth','harvard',...data.stories.map(x=>x.key).filter(k=>!['start','plymouth','harvard'].includes(k))].map(k=>preview(storyFor(k))).join('')+'</div>';
+}
+function storyView(){
+ const current=storyFor(storyKey);
+ return '<div class="articlepage"><div class="connections"><div class="articleart illustration '+current.plate+'">'+artwork(current.plate)+'</div><div class="companions"><h3>In this story</h3>'+badges([...new Set([current.who,...current.related])])+'<button class="light" data-tab="library">All stories →</button></div></div>'+articleBlock(storyKey,true)+'</div>';
+}
+function exploreIndex(){
+ const confirmed=people.filter(p=>!isLead(p.id)),historical=people.filter(p=>isLead(p.id));
+ const entries=list=>'<div class="grid">'+list.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>personButton(p.id)).join('')+'</div>';
+ return intro('People','Family directory',confirmed.length+' family entries, including relatives whose exact place is still being researched. Search by first name, surname or nickname.')+entries(confirmed)+
+ intro('Separate research branch','North Brookfield',historical.length+' people documented in the Massachusetts histories. The link to the current family is unproved.')+entries(historical);
+}
+let storyKey='',forward=[],viewHistory=[],pointer=0,trail='';
+function render(tab,id,view=sheet,key=storyKey){
+ sheet=view;page=tab;active=id;storyKey=key;clearSearch();
+ const section=page==='story'?'library':page==='cousins'?'map':page;
+ for(const b of document.querySelectorAll('nav button'))if(b.dataset.tab===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ const bar='<div class="crumbs"><div class="travel"><button id="back" aria-label="Back" '+(historyStack.length?'':'disabled')+'>←</button><button id="forward" aria-label="Forward" '+(forward.length?'':'disabled')+'>→</button><button id="start">Home</button></div>'+
+  (page==='tree'?pathline(id):'<button class="return" data-id="'+active+'">Return to '+name(active)+' →</button>')+'</div>';
+ main.innerHTML=bar+({tree,cousins,index:exploreIndex,records,map:()=>diagram(sheet),gallery,library:collection,story:storyView})[page](id);
+ if(page==='map')fit(true);
+ main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
+}
+function stateNow(){return [page,active,sheet,storyKey]}
+function go(tab,id=active,view=sheet,key=storyKey){
+ if(tab!==page||active!==id||view!==sheet||key!==storyKey){
+  historyStack.push(stateNow());forward=[];
+  if(trail){
+   try{history.pushState({trail,step:pointer+1},'');viewHistory.splice(++pointer,Infinity,[tab,id,view,key]);}catch{trail=''}
+  }
+ }
+ render(tab,id,view,key);
+}
+function sessionStart(){
+ forward=[];pointer=0;storyKey='';viewHistory=[['tree',active,0,'']];
+ try{trail=crypto.randomUUID();history.replaceState({trail,step:0},'')}catch{trail=''}
+ render('tree',active,0);
+}
+window.addEventListener('popstate',e=>{
+ if(!data||!trail||!e.state||e.state.trail!==trail)return;
+ const n=e.state.step;
+ if(!viewHistory[n])return;
+ pointer=n;historyStack.splice(0,historyStack.length,...viewHistory.slice(0,n));
+ forward=viewHistory.slice(n+1).reverse();
+ render(...viewHistory[n]);
+});
+function travel(dir){
+ if(trail){history.go(dir);return}
+ const a=dir===1?forward:historyStack,b=dir===1?historyStack:forward;
+ if(a.length){b.push(stateNow());render(...a.pop())}
+}
+function mobilePanel(mode){
+ const el=$('.explorer');if(!el)return;
+ el.dataset.mode=mode;
+ for(const b of document.querySelectorAll('[data-mobile]'))b.setAttribute('aria-pressed',String(b.dataset.mobile===mode));
 }
 function clearSearch(){query.value='';results.hidden=true;results.replaceChildren()}
 query.oninput=()=>{
@@ -225,6 +311,13 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.finder'))clearSearch();
   const btn=e.target.closest('button,[data-id]');if(!btn)return;
   if(btn.dataset.sheet!==undefined){zoom=1;go('map',active,+btn.dataset.sheet);return}
+  if(btn.dataset.mobile){mobilePanel(btn.dataset.mobile);$('.mobileview').scrollIntoView({block:'start'});return}
+  if(btn.dataset.scroll){
+   const target=$('#'+btn.dataset.scroll);
+   if(btn.dataset.scroll==='proof')target.querySelector('details').open=true;
+   target.scrollIntoView({block:'start'});return;
+  }
+  if(btn.dataset.story){const s=storyFor(btn.dataset.story);go('story',active,sheet,s.key);return}
   if(btn.dataset.location){
    const next=data.maps.findIndex(m=>m[4].some(n=>n.slice(2).includes(active))||m[6]?.includes(active));
    zoom=1;go('map',active,Math.max(0,next));
@@ -240,9 +333,14 @@ document.addEventListener('click',e=>{
    zoom=btn.id==='reset'?0.999:Math.min(2.2,Math.max(0.67,zoom+(btn.id==='plus'?0.25:-0.25)));
    fit(true);return;
   }
-  if(btn.dataset.id)go('tree',btn.dataset.id);
+  if(btn.dataset.id){
+   const fromOutside=page!=='tree'||!!btn.closest('.finder,.longread');
+   go('tree',btn.dataset.id);
+   if(fromOutside||window.matchMedia?.('(max-width:850px)').matches)mobilePanel('bio');
+  }
   else if(btn.dataset.tab)go(btn.dataset.tab);
-  else if(btn.id==='brand'||btn.id==='start'){zoom=1;go('map',data.home,0)}
-  else if(btn.id==='back'&&historyStack.length)render(...historyStack.pop());
+  else if(btn.id==='brand'||btn.id==='start'){zoom=1;go('tree',data.home,0,'')}
+  else if(btn.id==='back')travel(-1);
+  else if(btn.id==='forward')travel(1);
 });
 })();

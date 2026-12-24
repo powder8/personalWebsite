@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Family archive</title>
-<link rel="stylesheet" href="archive.css?v=2">
-<script defer src="archive.js?v=2"></script>
+<link rel="stylesheet" href="archive.css?v=3">
+<script defer src="archive.js?v=3"></script>
 </head>
 <body>
 <div id="gate">
@@ -60,19 +60,20 @@
   <header>
     <div class="wrap top">
       <button id="brand" aria-label="Go to the starting person"></button>
-      <div class="tools"><a id="download" download="Family-history.pdf">Download PDF ↓</a><button id="lock">Lock</button></div>
+      <div class="finder">
+        <input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Search people" placeholder="Search the family…">
+        <div id="results" hidden></div>
+      </div>
+      <div class="tools"><a id="download" download="Family-history.pdf">Family book ↓</a><button id="lock">Lock</button></div>
     </div>
     <div class="wrap nav">
       <nav aria-label="Archive sections">
-        <button data-tab="map">Family map</button><button data-tab="tree">Profile</button><button data-tab="cousins">Ten cousins</button><button data-tab="gallery">Gallery</button><button data-tab="index">People</button><button data-tab="records">Sources</button>
+        <button data-tab="tree">Family tree</button><button data-tab="map">Maps</button><button data-tab="index">People</button><button data-tab="library">Stories</button><button data-tab="gallery">Gallery</button><button data-tab="records">Sources</button>
       </nav>
-      <div class="finder">
-        <input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Search people" placeholder="Find a name or nickname…">
-        <div id="results" hidden></div>
-      </div>
+
     </div>
   </header>
   <main class="wrap" id="main" tabindex="-1"></main>
-  <footer class="wrap"><span class="caps">Private family edition</span><span>23 December 2026</span></footer>
+  <footer class="wrap"><span class="caps">Private family edition</span><span>24 December 2026</span></footer>
 </div>
 </body></html>
