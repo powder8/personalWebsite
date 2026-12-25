@@ -21,7 +21,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=7',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=8',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -667,10 +667,10 @@ function bradfordPath(){
  const T=data.front.lanes;
  const line=to=>{let hit=null;(function walk(id,path){if(hit)return;if(id===to){hit=path;return}for(const x of person(id).parents)walk(x,[...path,x])})(data.home,[data.home]);return hit&&hit.reverse()};
  const row=id=>'<li><button data-id="'+id+'">'+portrait(id)+'<span><strong>'+name(id)+'</strong><small>'+h(person(id).when||person(id).role)+'</small></span><i>›</i></button></li>';
- const gap=(a,b)=>'<li class="missing"><b>'+a+'</b>'+b+'</li>',a=line('jcar'),b=line('fc');
+ const a=line('jcar'),b=line('wbrad');
  if(!a||!b)return '';
- return '<section class="twolines" aria-label="Two possible connections"><div class="proofpath"><h3>By marriage</h3><p>'+T[3]+'</p><ol>'+row('wbrad')+row('alicar')+'<li class="sister">Her sister</li>'+a.map(row).join('')+'</ol></div>'+
- '<div class="proofpath claim"><h3>By descent</h3><p>'+T[0]+'</p><ol>'+row('wbrad')+gap('Not found yet',T[1])+gap('Not found yet',T[2])+b.map(row).join('')+'</ol></div></section>';
+ return '<section class="twolines" aria-label="Two connections"><div class="proofpath"><h3>By descent</h3><p>'+h(T[0])+'</p><ol>'+b.map(row).join('')+'</ol></div>'+
+ '<div class="proofpath"><h3>By marriage</h3><p>'+h(T[3])+'</p><ol>'+row('wbrad')+row('alicar')+'<li class="sister">Her sister</li>'+a.map(row).join('')+'</ol></div></section>';
 }
 function evidencePath(){
  const rows=data.proof.map(([id,title,note])=>{
@@ -678,7 +678,7 @@ function evidencePath(){
   const content='<span><strong>'+(id?name(id):h(title))+'</strong><small>'+h(note)+'</small></span>';
   return '<li><button '+(id?'data-id="'+id+'"':'data-exhibit="7"')+'>'+(id?portrait(id):'<span class="seal c1" aria-hidden="true">WB</span>')+content+'<i>›</i></button></li>';
  });
- return '<section class="proofpath"><div class="caps">Six generations traced · earlier descent unverified</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">View branch map ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('37','View the lineage')+'<button data-exhibit="10">Read the obituary ↗</button></div></section>';
+ return '<section class="proofpath"><div class="caps">Twelve generations · one step still probable</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">View branch map ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('37','View the lineage')+'<button data-exhibit="10">Read the obituary ↗</button></div></section>';
 }
 function articleBlock(k,expanded=false){
  const s=storyFor(k),idx=plateIndex[k];
@@ -699,7 +699,7 @@ function tree(id){
    '<div class="actions">'+(chapters.length?'<button class="mainact" data-scroll="reading">Read '+chapters.length+(chapters.length===1?' family story':' family stories')+' ↓</button>':'')+'<button data-scroll="proof">'+q.sources.length+(q.sources.length===1?' source':' sources')+'</button>'+
    (links.length?'<button data-exhibit="'+links[0][1]+'">Gallery ↗</button>':'')+'</div>'+
    '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+(chapters.length?articleBlock(chapters[0]):'<p class="lnend">No longer story has been written about '+name(id)+' yet.</p>')+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
-   '<div id="proof">'+evidence(q.sources,'Profile sources')+(q.web?'<a target="_blank" rel="noreferrer noopener" href="'+h(q.web)+'">Page for this family in Pane-Joyce ↗</a>':'')+(q.pages?read(q.pages,'Read the book · pp. '+q.pages):'')+'</div></section></div>';
+   '<div id="proof">'+evidence(q.sources,'Profile sources')+(q.web?'<a target="_blank" rel="noreferrer noopener" href="'+h(q.web)+'">'+(q.web.includes('wikitree')?'Records and discussion on WikiTree':'Page for this family in Pane-Joyce')+' ↗</a>':'')+(q.pages?read(q.pages,'Read the book · pp. '+q.pages):'')+'</div></section></div>';
 }
 function collection(){
  return intro('Family library','Stories','Choose a story to read it here. Each one links to people in the tree and the records behind the account.')+
