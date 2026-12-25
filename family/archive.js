@@ -21,7 +21,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=8',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=9',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -682,7 +682,7 @@ function evidencePath(){
 }
 function articleBlock(k,expanded=false){
  const s=storyFor(k),idx=plateIndex[k];
- const blocks=s.items.map(([a,b])=>'<section class="storypart"><h3>'+h(a)+'</h3><p>'+h(b).replace(/\[[\d, –-]+\]/g,m=>'<sup>'+m+'</sup>')+'</p></section>').join('');
+ const blocks=s.items.map(([a,b])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+b.split('\n\n').map(x=>'<p>'+h(x).replace(/\[[\d, –-]+\]/g,m=>'<sup>'+m+'</sup>').replace(/\n/g,'<br>')+'</p>').join('')+'</section>').join('');
  const mark=k==='harvard'||k==='reports'?'<div class="actions">'+read('34','View original page')+'<button data-exhibit="9">Both reports ↗</button></div>':idx===undefined?'':'<button class="evidenceLink" data-exhibit="'+idx+'">'+artwork(s.plate)+'<span>Explore original records ↗</span></button>';
  return '<article class="longread"><div class="caps">'+h(s.tag)+'</div><h2>'+h(s.title)+'</h2><p class="deck">'+h(s.deck)+'</p>'+((data.storyPics[k]||[]).length?'<div class="lifepics">'+data.storyPics[k].map(x=>figure(x)).join('')+'</div>':'')+(k==='plymouth'?evidencePath():k==='bradford'?bradfordPath():'')+mark+
   blocks+'<div class="storyfamily"><div class="caps">Explore people in this story</div>'+badges([...new Set([s.who,...s.related])])+'</div>'+
