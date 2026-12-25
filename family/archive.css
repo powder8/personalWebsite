@@ -221,3 +221,7 @@ h1,h2,h3,#brand,.link,.node{font-family:var(--disp);font-weight:700;letter-spaci
 [data-story=bradford] img{object-position:50% 12%}
 @media(min-width:761px){.jumprow{flex-wrap:wrap;overflow:visible;row-gap:8px}}
 .storypart p+p,.prose p+p{margin-top:.8em}.storypart h3{font-size:19px;line-height:1.3;margin:26px 0 7px}
+
+.lifepic.doc img,.lifepics .lifepic.doc img,.lnbio .lifepic.doc img,#pinfo .lifepic.doc img{object-fit:contain;object-position:50% 50%;aspect-ratio:auto;max-height:460px}.lnbio .lifepic.doc img,#pinfo .lifepic.doc img{max-height:300px}
+
+.hook img.face,.storyrow img.face,.storypic.face{object-position:50% 12%}
