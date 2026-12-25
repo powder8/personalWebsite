@@ -140,7 +140,7 @@ function artwork(p){
  return '<svg viewBox="0 0 280 180" aria-hidden="true"><path d="'+accents[p]+'" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
 }
 function quickGallery(){
- const featured=[0,1,5,9];
+ const featured=[0,1,11,9];
  return '<section class="chapters"><h2>From the collection</h2><div class="teasers">'+featured.map(i=>{
   const [label,,title,,plate]=data.gallery[i];
   return '<button data-exhibit="'+i+'"><span class="illustration '+plate+'">'+artwork(plate)+'</span><span class="caps">'+h(label)+'</span><span class="link">'+h(title)+'</span></button>';
@@ -161,10 +161,9 @@ const portrait=id=>'<span aria-hidden="true" class="seal c'+(person(id).name.cha
 const chip=id=>'<button class="relative" data-id="'+id+'">'+portrait(id)+'<span>'+name(id)+'</span></button>';
 const badges=ids=>ids.map(chip).join('');
 const storyFor=key=>data.stories.find(s=>s.key===key);
-const isLead=id=>data.research.includes(id);
 const gName=id=>h(data.short[id]||person(id).name);
 function route(id){
- const first=isLead(id)?data.research.at(-1):data.home;
+ const first=data.home;
  if(id===first)return [id];
  const queue=[[first]], visited=new Set([first]);
  for(const path of queue){
@@ -179,7 +178,7 @@ function route(id){
 }
 function pathline(id){
  const list=route(id);
- const label=isLead(id)?'Research branch':list.length===1&&id!==data.home?'Family group':'Family path';
+ const label=list.length===1&&id!==data.home?'Family group':'Family path';
  return '<div class="pathline"><span>'+label+'</span>'+list.map((x,i)=>'<button data-id="'+x+'" '+(i===list.length-1?'aria-current="true"':'')+'>'+gName(x)+'</button>').join('<i>›</i>')+'</div>';
 }
 const treeTile=(x,compact=false)=>'<button class="tile '+(compact?'mini':'')+'" data-id="'+x+'" title="'+name(x)+'">'+portrait(x)+'<span>'+gName(x)+'</span></button>';
@@ -201,14 +200,14 @@ function lines(id){
   '<div class="switches"><button data-tab="cousins">Ten cousins</button><button data-sheet="3">'+h(data.maps[3][0])+'</button><button data-story="plymouth">'+h(data.maps[7][0])+'</button></div></section>';
 }
 const evidence=(refs,label='Sources')=>'<details><summary>'+label+' · '+refs.length+'</summary>'+refs.map(source).join('')+'</details>';
-const plateIndex={fog:0,art:0,crystal:1,radio:3,oregon:4,pigeons:5,norm:6,plymouth:7,frances:8,harvard:9,reports:9};
+const plateIndex={fog:0,art:0,crystal:1,radio:3,oregon:4,pigeons:5,norm:6,plymouth:7,frances:8,harvard:9,reports:9,captain:10,wedding:11,stage:12,badger:13};
 function evidencePath(){
  const rows=data.proof.map(([id,title,note])=>{
   if(id==='?')return '<li class="missing"><b>'+h(title)+'</b>'+h(note)+'</li>';
   const content='<span><strong>'+(id?name(id):h(title))+'</strong><small>'+h(note)+'</small></span>';
   return '<li><button '+(id?'data-id="'+id+'"':'data-exhibit="7"')+'>'+(id?portrait(id):'<span class="seal c1" aria-hidden="true">WB</span>')+content+'<i>›</i></button></li>';
  });
- return '<section class="proofpath"><div class="caps">Proposed line · two gaps</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">Research tree ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('34','View original page')+'</div></section>';
+ return '<section class="proofpath"><div class="caps">Six generations traced · earlier descent unverified</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">View branch map ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('37','View the lineage')+'<button data-exhibit="10">Read the obituary ↗</button></div></section>';
 }
 function articleBlock(k,expanded=false){
  const s=storyFor(k),idx=plateIndex[k];
@@ -221,11 +220,10 @@ function articleBlock(k,expanded=false){
 const preview=(s,small=false)=>'<button class="preview '+(small?'reduced':'')+'" data-story="'+h(s.key)+'"><span class="illustration '+s.plate+'">'+artwork(s.plate)+'</span><span class="copy"><span class="caps">'+h(s.tag)+'</span><strong>'+h(s.title)+'</strong>'+(small?'':'<span class="synopsis">'+h(s.deck)+'</span>')+'</span></button>';
 function tree(id){
  const q=person(id), chapters=q.stories, links=data.gallery.map((g,i)=>[g,i]).filter(([g])=>g[1]===id);
- const branch=isLead(id)?'<aside class="caution">North Brookfield research family. The link to the present family is unproved. <button data-sheet="7">See the evidence map →</button></aside>':'';
  const bio='<div class="prose">'+q.bio.split('\n\n').map(b=>'<p>'+h(b)+'</p>').join('')+'</div>';
  const other=chapters.slice(1).map(key=>preview(storyFor(key),true)).join('');
  return '<div class="mobileview"><button data-mobile="tree" aria-pressed="true">Tree</button><button data-mobile="bio" aria-pressed="false">Read profile</button></div><div class="explorer" data-mode="tree">'+lines(id)+
-   '<section class="dossier profile" aria-label="Person and stories">'+branch+'<div class="identity">'+portrait(id)+'<div><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1></div></div>'+bio+
+   '<section class="dossier profile" aria-label="Person and stories"><div class="identity">'+portrait(id)+'<div><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1></div></div>'+bio+
    '<div class="actions"><button class="mainact" data-scroll="reading">Read '+chapters.length+(chapters.length===1?' family story':' family stories')+' ↓</button><button data-scroll="proof">'+q.sources.length+(q.sources.length===1?' source':' sources')+'</button>'+
    (links.length?'<button data-exhibit="'+links[0][1]+'">Gallery ↗</button>':'')+'</div>'+
    '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+articleBlock(chapters[0])+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
@@ -233,17 +231,15 @@ function tree(id){
 }
 function collection(){
  return intro('Family library','Stories','Choose a story to read it here. Each one links to people in the tree and the records behind the account.')+
-   '<div class="shelf">'+['start','plymouth','harvard',...data.stories.map(x=>x.key).filter(k=>!['start','plymouth','harvard'].includes(k))].map(k=>preview(storyFor(k))).join('')+'</div>';
+   '<div class="shelf">'+['start','plymouth','captain','wedding','harvard','badger',...data.stories.map(x=>x.key).filter(k=>!['start','plymouth','captain','wedding','harvard','badger'].includes(k))].map(k=>preview(storyFor(k))).join('')+'</div>';
 }
 function storyView(){
  const current=storyFor(storyKey);
  return '<div class="articlepage"><div class="connections"><div class="articleart illustration '+current.plate+'">'+artwork(current.plate)+'</div><div class="companions"><h3>In this story</h3>'+badges([...new Set([current.who,...current.related])])+'<button class="light" data-tab="library">All stories →</button></div></div>'+articleBlock(storyKey,true)+'</div>';
 }
 function exploreIndex(){
- const confirmed=people.filter(p=>!isLead(p.id)),historical=people.filter(p=>isLead(p.id));
  const entries=list=>'<div class="grid">'+list.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>personButton(p.id)).join('')+'</div>';
- return intro('People','Family directory',confirmed.length+' family entries, including relatives whose exact place is still being researched. Search by first name, surname or nickname.')+entries(confirmed)+
- intro('Separate research branch','North Brookfield',historical.length+' people documented in the Massachusetts histories. The link to the current family is unproved.')+entries(historical);
+ return intro('People','Family directory',people.length+' family entries, including relatives whose exact place is still being researched. Search by first name, surname or nickname.')+entries([...people]);
 }
 let storyKey='',forward=[],viewHistory=[],pointer=0,trail='';
 function render(tab,id,view=sheet,key=storyKey){
