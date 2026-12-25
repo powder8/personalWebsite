@@ -34,7 +34,7 @@
 
   var T = [
     {
-      id: 'alertness', title: 'Alertness', icon: '👀',
+      id: 'alertness', lessonSecs: 72, title: 'Alertness', icon: '👀',
       summary: 'Observation, mirrors, signals, distractions and tiredness.',
       lesson:
         '<h3>Look, then look again</h3>' +
@@ -74,7 +74,7 @@
       ]
     },
     {
-      id: 'attitude', title: 'Attitude', icon: '🤝',
+      id: 'attitude', lessonSecs: 78, title: 'Attitude', icon: '🤝',
       summary: 'The hierarchy of road users, courtesy, following distances and priority.',
       lesson:
         '<h3>The hierarchy of road users (2022)</h3>' +
@@ -113,7 +113,7 @@
       ]
     },
     {
-      id: 'safety-vehicle', title: 'Safety and your vehicle', icon: '🔧',
+      id: 'safety-vehicle', lessonSecs: 79, title: 'Safety and your vehicle', icon: '🔧',
       summary: 'Checks, tyres, brakes, warning lights, security and the environment.',
       videos: [vid('damj01nXcZU', '"Show me, tell me": show me questions 2026', DVSA, { file: 'show-me', title: 'Show me: the 7 questions' }), vid('uh8slnP76-w', '"Show me, tell me": tell me questions 2026', DVSA, { file: 'tell-me', title: 'Tell me: the safety checks to know' })],
       videoNote: 'The practical test asks these questions, but they cover the same vehicle checks the theory test asks about.',
@@ -158,7 +158,7 @@
       ]
     },
     {
-      id: 'safety-margins', title: 'Safety margins', icon: '📏',
+      id: 'safety-margins', lessonSecs: 80, title: 'Safety margins', icon: '📏',
       summary: 'Stopping distances, following gaps and driving in bad weather.',
       lesson:
         '<h3>Stopping distances</h3>' +
@@ -196,7 +196,7 @@
       ]
     },
     {
-      id: 'hazard-awareness', title: 'Hazard awareness', icon: '⚠️',
+      id: 'hazard-awareness', lessonSecs: 77, title: 'Hazard awareness', icon: '⚠️',
       summary: 'Spotting developing hazards, impairment by drink, drugs or health, and anticipation.',
       videos: [vid('SdQRkmdhwJs', 'Hazard perception test 2026: official DVSA guide', DVSA, { file: 'hazard-test', title: 'The hazard perception test: how it works' })],
       videoNote: 'The official video linked below is the one DVSA uses on gov.uk to introduce the hazard perception test.',
@@ -234,7 +234,7 @@
       ]
     },
     {
-      id: 'vulnerable', title: 'Vulnerable road users', icon: '🚸',
+      id: 'vulnerable', lessonSecs: 75, title: 'Vulnerable road users', icon: '🚸',
       summary: 'Pedestrians, cyclists, motorcyclists, horse riders, animals and people who need extra care.',
       lesson:
         '<p>Pedestrians, cyclists, motorcyclists and horse riders are the road users most likely to be injured in a collision (Rule 204). Under the hierarchy of road users, you carry more responsibility than they do (Rule H1).</p>' +
@@ -278,7 +278,7 @@
       ]
     },
     {
-      id: 'other-vehicles', title: 'Other types of vehicle', icon: '🚌',
+      id: 'other-vehicles', lessonSecs: 77, title: 'Other types of vehicle', icon: '🚌',
       summary: 'Lorries, buses, trams, motorcycles, slow and emergency vehicles.',
       lesson:
         '<h3>Large vehicles (Rules 221–222)</h3>' +
@@ -311,7 +311,7 @@
       ]
     },
     {
-      id: 'handling', title: 'Vehicle handling', icon: '🛞',
+      id: 'handling', lessonSecs: 81, title: 'Vehicle handling', icon: '🛞',
       summary: 'Control in different conditions, road surfaces, traffic calming and night driving.',
       lesson:
         '<h3>Control of the vehicle (Rules 117–122)</h3>' +
@@ -351,7 +351,7 @@
       ]
     },
     {
-      id: 'motorway', title: 'Motorway rules', icon: '🛣️',
+      id: 'motorway', lessonSecs: 85, title: 'Motorway rules', icon: '🛣️',
       summary: 'Joining, lanes, signals, smart motorways and breakdowns.',
       videos: [
         vid('2zimOYQl5Wg', 'How do smart motorways work?', NH, { file: 'smart-motorways', title: 'How smart motorways work' }),
@@ -404,7 +404,7 @@
       ]
     },
     {
-      id: 'rules', title: 'Rules of the road', icon: '📘',
+      id: 'rules', lessonSecs: 94, title: 'Rules of the road', icon: '📘',
       summary: 'Speed limits, lines and lanes, junctions, roundabouts, crossings, parking and level crossings.',
       lesson:
         '<h3>Speed limits</h3>' + SPEED_TABLE +
@@ -456,7 +456,7 @@
       ]
     },
     {
-      id: 'signs', title: 'Road and traffic signs', icon: '🚦',
+      id: 'signs', lessonSecs: 82, title: 'Road and traffic signs', icon: '🚦',
       summary: 'Sign shapes and colours, road markings, traffic lights and motorway signals.',
       lesson:
         '<h3>Shapes and colours</h3>' +
@@ -495,7 +495,7 @@
       ]
     },
     {
-      id: 'documents', title: 'Essential documents', icon: '📄',
+      id: 'documents', lessonSecs: 77, title: 'Essential documents', icon: '📄',
       summary: 'Licences, learning to drive, insurance, tax, MOT and penalty points.',
       lesson:
         '<h3>Learning</h3>' +
@@ -536,7 +536,7 @@
       ]
     },
     {
-      id: 'incidents', title: 'Incidents, accidents and emergencies', icon: '🚑',
+      id: 'incidents', lessonSecs: 99, title: 'Incidents, accidents and emergencies', icon: '🚑',
       summary: 'Breakdowns, warning triangles, what to do at an incident and first aid.',
       videos: [vid('RYgz9Rz5WDo', 'What if you break down on a motorway?', NH, { file: 'breakdown', title: 'Breaking down on a motorway: go left' }), vid('Seng1UI08wo', 'What if you break down in a \'live\' lane?', NH, { file: 'live-lane', title: 'Stopped in a live lane: what to do' })],
       videoNote: 'What to do if you break down, with links to the official National Highways advice.',
@@ -587,7 +587,7 @@
       ]
     },
     {
-      id: 'loading', title: 'Vehicle loading', icon: '📦',
+      id: 'loading', lessonSecs: 78, title: 'Vehicle loading', icon: '📦',
       summary: 'Safe loads, roof racks, passengers, pets and towing trailers and caravans.',
       lesson:
         '<h3>Your load (Rule 98)</h3>' +
