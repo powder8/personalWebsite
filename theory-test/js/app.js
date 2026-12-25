@@ -55,6 +55,7 @@
     view.innerHTML = '';
     if (h[0] !== 'account') lastPlace = '#/' + h.join('/');
     if (!h[0]) home();
+    else if (h[0] === 'learn' && h[1] && h[2] === 'original') originalLesson(h[1]);
     else if (h[0] === 'learn' && h[1]) lesson(h[1]);
     else if (h[0] === 'learn') learn();
     else if (h[0] === 'practice') practice();
@@ -128,24 +129,41 @@
 
   /* ---------- learn ---------- */
   function learn() {
-    view.innerHTML = '<h1>Learn</h1><p class="lede">Each topic has an animated lesson, written notes with Highway Code rule numbers, flashcards and a quiz. Some topics also have videos, with links to the official DVSA or National Highways versions.</p>' +
+    view.innerHTML = '<h1>Learn</h1><p class="lede">Each topic has a video lesson, written notes with Highway Code rule numbers, flashcards and a quiz. Some topics have more videos, with links to the official DVSA or National Highways versions.</p>' +
       '<div class="topic-grid">' + TOPICS.map(function (t) {
         var s = TTStore.topicStats(t.id, t.ids), l = TTStore.load().lessons[t.id] || {};
         return '<a class="topic-card" href="#/learn/' + t.id + '"><span class="ti">' + t.icon + '</span><h2>' + esc(t.title) + '</h2><p>' + esc(t.summary) + '</p>' +
-          '<p class="small muted">' + (t.videos ? t.videos.length + ' video' + (t.videos.length > 1 ? 's' : '') + ' · ' : '') + 'animated lesson · ' + t.ids.length + ' questions' + (l.read ? ' · ✓ read' : '') + '</p>' +
+          '<p class="small muted">' + 'Video lesson · ' + (t.videos ? t.videos.length + ' more video' + (t.videos.length > 1 ? 's' : '') + ' · ' : '') + t.ids.length + ' questions' + (l.read ? ' · ✓ read' : '') + '</p>' +
           '<span class="bar"><span style="width:' + s.mastery + '%"></span></span></a>';
       }).join('') + '</div>';
   }
 
+  function ownVideo(file, title) {
+    var m = 'media/' + file;
+    return '<video class="own-video" controls playsinline preload="none" poster="' + m + '.jpg" aria-label="' + esc(title) + '">' +
+      '<source src="' + m + '.mp4" type="video/mp4"><track kind="captions" srclang="en-GB" label="English" src="' + m + '.vtt"></video>';
+  }
+  function lessonVideo(t) {
+    return '<section class="card"><h2>Video lesson</h2><figure class="vid vid-lesson">' + ownVideo('lesson-' + t.id, t.title + ': video lesson') +
+      '<figcaption class="small">The main points in about ' + t.lessonSecs + ' seconds, with captions. <span class="muted">Made for this site with Synthesia</span><br><a href="#/learn/' + t.id + '/original">Original animated lesson</a></figcaption></figure></section>';
+  }
+  /* The first version of each lesson, drawn on a canvas, kept on its own page. */
+  function originalLesson(id) {
+    var t = TTContent.byId[id];
+    if (!t) { learn(); return; }
+    view.innerHTML = '<p><a href="#/learn/' + t.id + '" class="back">← ' + esc(t.title) + '</a></p>' +
+      '<h1>' + esc(t.title) + ': original animated lesson</h1>' +
+      '<section class="card"><p class="small">' + TTAnim.count(t.id) + ' scenes with captions. Turn on "Read aloud" for narration.</p><div id="anim"></div></section>';
+    var player = new TTAnim.Player($('#anim'), t.id);
+    current = { cleanup: function () { player.destroy(); } };
+  }
   function videoBlock(t) {
     if (!t.videos) return '';
     var embeds = t.videos.some(function (v) { return !v.own; });
-    return '<section class="card"><h2>Video' + (t.videos.length > 1 ? 's' : '') + '</h2>' + (t.videoNote ? '<p class="small">' + t.videoNote + '</p>' : '') +
+    return '<section class="card"><h2>More video' + (t.videos.length > 1 ? 's' : '') + '</h2>' + (t.videoNote ? '<p class="small">' + t.videoNote + '</p>' : '') +
       '<div class="vids">' + t.videos.map(function (v) {
         if (v.own) {
-          var m = 'media/' + v.own.file;
-          return '<figure class="vid"><video class="own-video" controls playsinline preload="none" poster="' + m + '.jpg" aria-label="' + esc(v.own.title) + '">' +
-            '<source src="' + m + '.mp4" type="video/mp4"><track kind="captions" srclang="en-GB" label="English" src="' + m + '.vtt"></video>' +
+          return '<figure class="vid">' + ownVideo(v.own.file, v.own.title) +
             '<figcaption>' + esc(v.own.title) + '<br><span class="small muted">Made for this site with Synthesia</span><br>' +
             '<a class="small" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">Official video: ' + esc(v.title) + ' · ' + esc(v.by) + '</a></figcaption></figure>';
         }
@@ -177,15 +195,14 @@
     view.innerHTML = '<p><a href="#/learn" class="back">← All topics</a></p>' +
       '<h1>' + t.icon + ' ' + esc(t.title) + '</h1><p class="lede">' + esc(t.summary) + '</p>' +
       '<p class="small muted">Mastery ' + s.mastery + '% · ' + s.seen + ' of ' + s.total + ' questions seen</p>' +
-      '<section class="card"><h2>Animated lesson</h2><p class="small">' + TTAnim.count(t.id) + ' scenes with captions. Turn on "Read aloud" for narration.</p><div id="anim"></div></section>' +
+      lessonVideo(t) +
       videoBlock(t) +
       '<section class="card lesson" aria-label="Lesson notes">' + t.lesson + '</section>' +
       '<section class="card" aria-labelledby="lq-h"><h2 id="lq-h">Check your understanding</h2><div id="lq"></div></section>' +
       '<section class="card" aria-labelledby="fc-h"><h2 id="fc-h">Quick recall: flashcards</h2><p class="small">Say or write your answer before you show it, then mark yourself honestly. Cards you miss come back first.</p><div id="flash"></div></section>' +
       '<nav class="pager" aria-label="Topics">' + (prev ? '<a href="#/learn/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a href="#/learn/' + next.id + '">' + esc(next.title) + ' →</a>' : '') + '</nav>';
-    var player = new TTAnim.Player($('#anim'), t.id);
     var stopQuiz = lessonQuiz($('#lq'), t);
-    current = { cleanup: function () { player.destroy(); stopQuiz(); } };
+    current = { cleanup: stopQuiz };
     bindVideos();
     flashcards($('#flash'), t.flash.map(function (f, i) { return { id: 'f-' + t.id + '-' + i, topic: t.id, front: f[0], back: f[1] }; }));
     if (t.id === 'signs') {

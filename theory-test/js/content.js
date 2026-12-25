@@ -565,8 +565,9 @@
         '<ul><li><b>D</b>anger: protect yourself and the casualty from further danger.</li>' +
         '<li><b>R</b>esponse: try to get a response by asking questions and gently shaking their shoulders.</li>' +
         '<li><b>A</b>irway: if there is no response, tilt the head back gently and lift the chin to open the airway.</li>' +
-        '<li><b>B</b>reathing: look and listen for breathing, and feel for breath on your cheek.</li>' +
-        '<li><b>C</b>ompressions: if they are not breathing normally, start CPR. For an adult, place the heel of one hand in the centre of the chest, the other hand on top, and press down about <b>5 to 6 cm</b>, about <b>twice a second</b>. Use gentler pressure for children and infants.</li></ul>' +
+        '<li><b>B</b>reathing: look and listen for breathing, and feel for breath on your cheek. If they are not breathing normally, start CPR (below).</li>' +
+        '<li><b>C</b>irculation: check for severe bleeding, and apply firm pressure to the wound if there is nothing embedded in it.</li></ul>' +
+        '<p><b>CPR (chest compressions):</b> For an adult, place the heel of one hand in the centre of the chest, the other hand on top, and press down about <b>5 to 6 cm</b>, about <b>twice a second</b>. Use gentler pressure for children and infants.</p>' +
         '<ul><li><b>Bleeding:</b> apply firm pressure to the wound, using a clean pad if you can, without pressing on anything embedded in it.</li>' +
         '<li><b>Burns:</b> cool with clean, cold water or another non-toxic liquid for at least <b>20 minutes</b>. Don\'t remove anything stuck to the burn.</li>' +
         '<li><b>Shock:</b> keep the casualty warm and reassure them. Don\'t give them anything to eat or drink: they may need treatment such as an anaesthetic in hospital, and food or drink could make them sick or choke.</li>' +
@@ -576,7 +577,7 @@
       flash: [
         ['How far back should a warning triangle go on a normal road?', 'At least 45 metres (Rule 276).'],
         ['Should you use a warning triangle on a motorway?', 'No, never (Rule 276).'],
-        ['What does DR ABC stand for?', 'Danger, Response, Airway, Breathing, Compressions (Annex 7).'],
+        ['What does DR ABC stand for?', 'Danger, Response, Airway, Breathing, Circulation (Annex 7).'],
         ['CPR on an adult: how deep and how fast?', 'About 5 to 6 cm, about twice a second (Annex 7).'],
         ['How long should you cool a burn?', 'At least 20 minutes (Annex 7).'],
         ['Should you remove an injured motorcyclist\'s helmet?', 'Not unless it is essential and you are trained (Rule 283).'],

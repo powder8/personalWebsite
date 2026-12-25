@@ -436,7 +436,7 @@
   function cpr(cap) {
     return custom(12, cap, function (ctx, t) {
       bg(ctx);
-      var letters = [['D', 'Danger'], ['R', 'Response'], ['A', 'Airway'], ['B', 'Breathing'], ['C', 'Compressions']];
+      var letters = [['D', 'Danger'], ['R', 'Response'], ['A', 'Airway'], ['B', 'Breathing'], ['C', 'Circulation']];
       letters.forEach(function (l, i) {
         var a = ease((t - 0.4 - i * 0.8) / 0.5);
         ctx.globalAlpha = a;
@@ -593,7 +593,7 @@
       title('Incidents, accidents and emergencies', 'Breakdowns, what to do at a crash, and first aid.', 'Incidents, accidents and emergencies.', '🚑'),
       triangle('On a normal road, put a warning triangle at least forty five metres behind your car. Never use one on a motorway.'),
       bullets('At an incident (Rule 283)', [['Warn', 'Hazard lights; make the scene safe'], ['Call', '999 or 112 with location and casualties'], ['Don\'t move', 'Injured people, unless in immediate danger'], ['Helmets', 'Leave a motorcyclist\'s helmet on unless essential']], 'At an incident, warn other traffic, call nine nine nine, don\'t move injured people unless they are in danger, and don\'t remove a motorcyclist\'s helmet unless essential.'),
-      cpr('Remember D R A B C: danger, response, airway, breathing, compressions. For an adult, press five to six centimetres, about twice a second. Cool burns for at least twenty minutes.')
+      cpr('Remember D R A B C: danger, response, airway, breathing, circulation. If they are not breathing, start CPR. For an adult, press five to six centimetres, about twice a second. Cool burns for at least twenty minutes.')
     ],
     loading: [
       title('Vehicle loading', 'Loads, passengers, pets and towing.', 'Vehicle loading. Don\'t overload, and secure everything.', '📦'),

@@ -135,7 +135,9 @@ table.facts th { color: var(--muted); font-weight: 600; }
 
 .own-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
 
-/* Animated lesson player */
+.vid-lesson { max-width: 960px; }
+
+/* Original animated lesson player */
 .anim canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #0f172a; cursor: pointer; }
 .anim-cap { min-height: 3.2em; margin: 0.7rem 0 0.4rem; font-size: 1rem; }
 .anim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

@@ -1126,8 +1126,8 @@
     ['Ask a passer-by to remove it', 'No.']
   ], [0], { rule: 'Rule 283' });
   Q(I, 'What does DR ABC stand for in first aid?', [
-    ['Danger, Response, Airway, Breathing, Compressions', 'Correct. Annex 7.'],
-    ['Doctor, Recovery, Airway, Bleeding, Circulation', 'No.'],
+    ['Danger, Response, Airway, Breathing, Circulation', 'Correct. Annex 7.'],
+    ['Doctor, Recovery, Airway, Bleeding, Compressions', 'No.'],
     ['Danger, Rescue, Ambulance, Bandage, Call', 'No.'],
     ['Drive, Report, Assist, Bleed, Comfort', 'No.']
   ], [0], { rule: 'Annex 7' });
