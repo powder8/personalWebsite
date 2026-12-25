@@ -6,7 +6,10 @@
 (function () {
   'use strict';
 
-  function vid(id, title, by) { return { id: id, title: title, by: by }; }
+  /* own: a video made for this site. It plays from media/<own>.mp4 and the
+     official YouTube video becomes a link under it. Without it, the official
+     video is embedded. */
+  function vid(id, title, by, own) { return { id: id, title: title, by: by, own: own }; }
   var DVSA = 'Driver and Vehicle Standards Agency (YouTube)';
   var NH = 'National Highways (YouTube)';
 
@@ -112,8 +115,8 @@
     {
       id: 'safety-vehicle', title: 'Safety and your vehicle', icon: '🔧',
       summary: 'Checks, tyres, brakes, warning lights, security and the environment.',
-      videos: [vid('damj01nXcZU', '"Show me, tell me": show me questions 2026', DVSA), vid('uh8slnP76-w', '"Show me, tell me": tell me questions 2026', DVSA)],
-      videoNote: 'These official DVSA videos are for the practical test, but they cover the same vehicle checks the theory test asks about.',
+      videos: [vid('damj01nXcZU', '"Show me, tell me": show me questions 2026', DVSA, { file: 'show-me', title: 'Show me: the 7 questions' }), vid('uh8slnP76-w', '"Show me, tell me": tell me questions 2026', DVSA, { file: 'tell-me', title: 'Tell me: the safety checks to know' })],
+      videoNote: 'The practical test asks these questions, but they cover the same vehicle checks the theory test asks about.',
       lesson:
         '<h3>Before you drive</h3>' +
         '<p>Make sure your vehicle is roadworthy and that you are fit to drive (Rule 97). Adjust your seat, mirrors and head restraint. The head restraint should be level with your eyes or the top of your ears and as close to the back of your head as is comfortable: it protects your neck in a collision.</p>' +
@@ -195,8 +198,8 @@
     {
       id: 'hazard-awareness', title: 'Hazard awareness', icon: '⚠️',
       summary: 'Spotting developing hazards, impairment by drink, drugs or health, and anticipation.',
-      videos: [vid('SdQRkmdhwJs', 'Hazard perception test 2026: official DVSA guide', DVSA)],
-      videoNote: 'This is the video DVSA links from gov.uk as an introduction to the hazard perception test.',
+      videos: [vid('SdQRkmdhwJs', 'Hazard perception test 2026: official DVSA guide', DVSA, { file: 'hazard-test', title: 'The hazard perception test: how it works' })],
+      videoNote: 'The official video linked below is the one DVSA uses on gov.uk to introduce the hazard perception test.',
       lesson:
         '<h3>What is a developing hazard?</h3>' +
         '<p>A hazard is anything that might make you change speed, direction or stop. A <b>developing hazard</b> is one that is becoming a problem, such as a pedestrian walking towards the kerb or a car about to pull out. The earlier you spot one, the more time you have to respond.</p>' +
@@ -351,14 +354,14 @@
       id: 'motorway', title: 'Motorway rules', icon: '🛣️',
       summary: 'Joining, lanes, signals, smart motorways and breakdowns.',
       videos: [
-        vid('2zimOYQl5Wg', 'How do smart motorways work?', NH),
-        vid('b7td-kvy0nM', 'Do you know what to do when you see a red X?', NH),
-        vid('WY6vNFKWsOE', 'What do the traffic signs and signals mean?', NH),
-        vid('tPKMMysOQMk', 'National Highways emergency areas', NH),
-        vid('RYgz9Rz5WDo', 'What if you break down on a motorway?', NH),
-        vid('Seng1UI08wo', 'What if you break down in a \'live\' lane?', NH)
+        vid('2zimOYQl5Wg', 'How do smart motorways work?', NH, { file: 'smart-motorways', title: 'How smart motorways work' }),
+        vid('b7td-kvy0nM', 'Do you know what to do when you see a red X?', NH, { file: 'red-x', title: 'Red X: what it means and what to do' }),
+        vid('WY6vNFKWsOE', 'What do the traffic signs and signals mean?', NH, { file: 'motorway-signals', title: 'Motorway signs and signals explained' }),
+        vid('tPKMMysOQMk', 'National Highways emergency areas', NH, { file: 'emergency-areas', title: 'Emergency areas: when and how to use them' }),
+        vid('RYgz9Rz5WDo', 'What if you break down on a motorway?', NH, { file: 'breakdown', title: 'Breaking down on a motorway: go left' }),
+        vid('Seng1UI08wo', 'What if you break down in a \'live\' lane?', NH, { file: 'live-lane', title: 'Stopped in a live lane: what to do' })
       ],
-      videoNote: 'Official National Highways videos. A British Sign Language version of the breakdown advice is also available: <a href="https://www.youtube.com/watch?v=KvWE6SxAj_A" target="_blank" rel="noopener">Breakdown advice in BSL</a>.',
+      videoNote: 'Short explainers, each with a link to the official National Highways video. A British Sign Language version of the breakdown advice is also available: <a href="https://www.youtube.com/watch?v=KvWE6SxAj_A" target="_blank" rel="noopener">Breakdown advice in BSL</a>.',
       lesson:
         '<h3>Who MUST NOT use a motorway (Rule 253)</h3>' +
         '<p>Pedestrians, cyclists, horse riders, holders of provisional motorcycle licences, motorcycles under 50 cc, powered wheelchairs and mobility scooters, agricultural vehicles and some slow or oversized vehicles. Learner car drivers may only use motorways with an approved driving instructor in a car with dual controls showing L plates (D plates in Wales).</p>' +
@@ -535,8 +538,8 @@
     {
       id: 'incidents', title: 'Incidents, accidents and emergencies', icon: '🚑',
       summary: 'Breakdowns, warning triangles, what to do at an incident and first aid.',
-      videos: [vid('RYgz9Rz5WDo', 'What if you break down on a motorway?', NH), vid('Seng1UI08wo', 'What if you break down in a \'live\' lane?', NH)],
-      videoNote: 'Official National Highways breakdown advice.',
+      videos: [vid('RYgz9Rz5WDo', 'What if you break down on a motorway?', NH, { file: 'breakdown', title: 'Breaking down on a motorway: go left' }), vid('Seng1UI08wo', 'What if you break down in a \'live\' lane?', NH, { file: 'live-lane', title: 'Stopped in a live lane: what to do' })],
+      videoNote: 'What to do if you break down, with links to the official National Highways advice.',
       lesson:
         '<h3>Breakdowns (Rules 274–276)</h3>' +
         '<ul><li>Get your vehicle off the road if you can. Switch on hazard warning lights to warn others. Use sidelights at night or in poor visibility.</li>' +

@@ -128,23 +128,31 @@
 
   /* ---------- learn ---------- */
   function learn() {
-    view.innerHTML = '<h1>Learn</h1><p class="lede">Each topic has an animated lesson, written notes with Highway Code rule numbers, flashcards and a quiz. Some topics also have official DVSA or National Highways videos.</p>' +
+    view.innerHTML = '<h1>Learn</h1><p class="lede">Each topic has an animated lesson, written notes with Highway Code rule numbers, flashcards and a quiz. Some topics also have videos, with links to the official DVSA or National Highways versions.</p>' +
       '<div class="topic-grid">' + TOPICS.map(function (t) {
         var s = TTStore.topicStats(t.id, t.ids), l = TTStore.load().lessons[t.id] || {};
         return '<a class="topic-card" href="#/learn/' + t.id + '"><span class="ti">' + t.icon + '</span><h2>' + esc(t.title) + '</h2><p>' + esc(t.summary) + '</p>' +
-          '<p class="small muted">' + (t.videos ? t.videos.length + ' official video' + (t.videos.length > 1 ? 's' : '') + ' · ' : '') + 'animated lesson · ' + t.ids.length + ' questions' + (l.read ? ' · ✓ read' : '') + '</p>' +
+          '<p class="small muted">' + (t.videos ? t.videos.length + ' video' + (t.videos.length > 1 ? 's' : '') + ' · ' : '') + 'animated lesson · ' + t.ids.length + ' questions' + (l.read ? ' · ✓ read' : '') + '</p>' +
           '<span class="bar"><span style="width:' + s.mastery + '%"></span></span></a>';
       }).join('') + '</div>';
   }
 
   function videoBlock(t) {
     if (!t.videos) return '';
-    return '<section class="card"><h2>Official video' + (t.videos.length > 1 ? 's' : '') + '</h2>' + (t.videoNote ? '<p class="small">' + t.videoNote + '</p>' : '') +
+    var embeds = t.videos.some(function (v) { return !v.own; });
+    return '<section class="card"><h2>Video' + (t.videos.length > 1 ? 's' : '') + '</h2>' + (t.videoNote ? '<p class="small">' + t.videoNote + '</p>' : '') +
       '<div class="vids">' + t.videos.map(function (v) {
+        if (v.own) {
+          var m = 'media/' + v.own.file;
+          return '<figure class="vid"><video class="own-video" controls playsinline preload="none" poster="' + m + '.jpg" aria-label="' + esc(v.own.title) + '">' +
+            '<source src="' + m + '.mp4" type="video/mp4"><track kind="captions" srclang="en-GB" label="English" src="' + m + '.vtt"></video>' +
+            '<figcaption>' + esc(v.own.title) + '<br><span class="small muted">Made for this site with Synthesia</span><br>' +
+            '<a class="small" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">Official video: ' + esc(v.title) + ' · ' + esc(v.by) + '</a></figcaption></figure>';
+        }
         return '<figure class="vid"><button type="button" class="yt" data-id="' + v.id + '" aria-label="Play video: ' + esc(v.title) + ' (loads YouTube)">' +
           '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true">▶</span></button>' +
-          '<figcaption>' + esc(v.title) + '<br><span class="small muted">' + esc(v.by) + '</span></figcaption></figure>';
-      }).join('') + '</div><p class="small muted">Videos load from YouTube (privacy-enhanced mode) only when you press play.</p></section>';
+          '<figcaption>' + esc(v.title) + '<br><span class="small muted">Official video · ' + esc(v.by) + '</span></figcaption></figure>';
+      }).join('') + '</div>' + (embeds ? '<p class="small muted">YouTube videos load (in privacy-enhanced mode) only when you press play.</p>' : '') + '</section>';
   }
   function bindVideos() {
     $$('.yt').forEach(function (b) {
