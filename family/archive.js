@@ -21,7 +21,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=12',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=13',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
