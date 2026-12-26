@@ -225,3 +225,5 @@ h1,h2,h3,#brand,.link,.node{font-family:var(--disp);font-weight:700;letter-spaci
 .lifepic.doc img,.lifepics .lifepic.doc img,.lnbio .lifepic.doc img,#pinfo .lifepic.doc img{object-fit:contain;object-position:50% 50%;aspect-ratio:auto;max-height:460px}.lnbio .lifepic.doc img,#pinfo .lifepic.doc img{max-height:300px}
 
 .hook img.face,.storyrow img.face,.storypic.face{object-position:50% 12%}
+
+.lifepics .lifepic.wide{grid-column:1/-1}.lifepic.wide .record{overflow-x:auto;border-radius:12px;background:#e9e7e1}.lifepics .lifepic.wide .record img{display:block;width:100%;min-width:640px;max-height:none;height:auto;border-radius:0}.lnbio .lifepic.wide .record img,#pinfo .lifepic.wide .record img{display:block;width:auto;max-width:none;height:200px;max-height:none;border-radius:0}

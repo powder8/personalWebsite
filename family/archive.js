@@ -34,7 +34,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=18',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=19',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -234,7 +234,7 @@ function home(){
  const me=data.home,sure=solid(me),d=reach(me),n=d.size-1,far=Math.max(...d.values()),first=person(me).name.split(' ')[0];
  const pic=k=>data.life.pics[k];
  const near=Object.entries(data.lineage.places).filter(([k,p])=>p.xy&&p.ids.length&&pic(k)&&p.miles>2).sort((a,b)=>a[1].miles-b[1].miles).slice(0,6);
- const st=['sixfour','fivesib','manx','inventors','prence','skis','bradford','marshill','notables','newengland','mayflower','farmplan','witches','concord','dunbar','shipyard'].filter(k=>data.stories.some(s=>s.key===k)&&(data.storyPics[k]||[]).length);
+ const st=['sixfour','carrig','fivesib','manx','inventors','prence','skis','bradford','marshill','notables','newengland','mayflower','farmplan','witches','concord','dunbar','shipyard'].filter(k=>data.stories.some(s=>s.key===k)&&(data.storyPics[k]||[]).length);
  return '<section class="hero"><div class="herotext">'+flagWord(first,first+', spelled in ship’s signal flags')+'<h1>'+n+' ancestors.<br>One fell off the Mayflower.</h1><p>Hello, '+h(first)+'. Go back '+far+' generations, meet the people who got you here, and find out where they came from.</p><p class="heronote">'+(sure.size-1)+' are on lines backed by records or published genealogies. The rest still need proof, and the tree says so.</p>'+
  '<div class="heroacts"><button class="big" data-tab="lineage">Explore the tree</button><button class="big alt" data-surprise="1">Meet someone at random</button></div>'+
  '<div class="viewas"><span id="viewlabel">Whose tree is it?</span><div role="group" aria-labelledby="viewlabel">'+data.front.viewers.filter(v=>data.people[v]).map(v=>'<button data-viewer="'+v+'" aria-pressed="'+(v===me)+'">'+h(person(v).name.split(' ')[0])+'</button>').join('')+'</div></div></div>'+
@@ -330,7 +330,7 @@ function lnSvg(){
  return '<g id="lnstage">'+wires.join('')+cards.join('')+'</g>';
 }
 const lifeOf=id=>data.life.people[id]||{};
-const figure=(k,small)=>{const x=data.life.pics[k];return x?'<figure class="lifepic'+(small?' small':'')+(x.doc?' doc':'')+'"><img src="'+x.src+'" alt="'+h(x.cap)+'" loading="lazy"><figcaption>'+h(x.cap)+'. '+(x.page?'<a target="_blank" rel="noopener noreferrer" href="'+h(x.page)+'">'+h(x.by==='Unknown'||x.by==='See source page'?'Source':x.by)+', '+h(x.lic)+' ↗</a>':h(x.by==='Unknown'?x.lic:x.by+'. '+x.lic))+'</figcaption></figure>':''};
+const figure=(k,small)=>{const x=data.life.pics[k];return x?'<figure class="lifepic'+(small?' small':'')+(x.doc?' doc':'')+(x.wide?' wide':'')+'">'+(x.wide?'<div class="record" tabindex="0" role="group" aria-label="Picture of the record">':'')+'<img src="'+x.src+'" alt="'+h(x.cap)+'" loading="lazy">'+(x.wide?'</div>':'')+'<figcaption>'+h(x.cap)+'. '+(x.page?'<a target="_blank" rel="noopener noreferrer" href="'+h(x.page)+'">'+h(x.by==='Unknown'||x.by==='See source page'?'Source':x.by)+', '+h(x.lic)+' ↗</a>'+(x.terms?' <a target="_blank" rel="noopener noreferrer" href="'+h(x.terms)+'">Licence ↗</a>':''):h(x.by==='Unknown'?x.lic:x.by+'. '+x.lic))+'</figcaption></figure>':''};
 function lifeDay(id,open){
  const k=lifeOf(id).day,x=k&&data.life.days[k];if(!x)return '';
  return '<details class="lifeday"'+(open?' open':'')+'><summary>A day in their world <small>'+h(x[0])+'</small></summary><p>'+h(x[1])+'</p><small>Reconstructed from the history of the place and period. It is not a record of this person’s own day.</small></details>';
