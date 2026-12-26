@@ -7,6 +7,19 @@ const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function err(msg){$('#error').textContent=msg;}
+/* Visit counts for GoatCounter. Only a fixed section name is ever sent: never a person, a story, a search or the key. */
+const counted={home:'home',lineage:'tree',library:'stories',places:'places',index:'people',gallery:'gallery',map:'charts',records:'sources'};
+let lastCounted;
+function count(section){
+ const at=section?counted[section]:'';
+ if(at===undefined||at===lastCounted)return;
+ lastCounted=at;
+ try{
+  if(!/^(www\.)?badoo\.net$/.test(location.hostname)||navigator.webdriver||localStorage.getItem('skipgc')==='t')return;
+  new Image().src='https://badoo.goatcounter.com/count?p='+encodeURIComponent('/family/'+at)+'&t='+encodeURIComponent('Family archive'+(at?': '+at:''))+'&s='+screen.width+'&rnd='+Math.random().toString(36).slice(2,7);
+ }catch{}
+}
+count();
 async function unlock(value){
   if(busy||data)return;
   err('');
@@ -21,7 +34,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=17',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=18',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -53,7 +66,7 @@ $('#file').onchange=async e=>{
  try{await unlock((await f.text()).match(/^\s*([a-f0-9]{32})\s*$/im)?.[1]||'')}catch{err('The key file could not be read.')}
 };
 function lock(){
-  scene?.cleanup?.();scene=null;atlasView=null;locateId=null;ln=null;lnView=null;main.classList?.remove("whole");
+  lastCounted='';scene?.cleanup?.();scene=null;atlasView=null;locateId=null;ln=null;lnView=null;main.classList?.remove("whole");
   if(pdfUrl)URL.revokeObjectURL(pdfUrl);
   pdfUrl=undefined;data=null;people=null;page=null;active=null;historyStack.length=0;forward=[];viewHistory=[];trail='';storyKey='';
   $('#book').hidden=true;$('#gate').hidden=false;
@@ -720,6 +733,7 @@ function render(tab,id,view=sheet,key=storyKey,keep=null){
  sheet=view;page=tab;active=id;storyKey=key;clearSearch();
  const section=page==='story'?'library':page==='cousins'?'map':page==='atlas'||page==='tree'?'lineage':page;
  for(const b of document.querySelectorAll('nav button'))if(b.dataset.tab===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ count(section);
  const bar='<div class="crumbs"><div class="travel"><button id="back" aria-label="Back" '+(historyStack.length?'':'disabled')+'>←</button><button id="forward" aria-label="Forward" '+(forward.length?'':'disabled')+'>→</button><button id="start">Whole tree</button></div>'+
   (page==='atlas'?'<button class="return" data-tab="lineage">Back to the interactive tree →</button>':page==='tree'?pathline(id):'<button class="return" data-id="'+active+'">Return to '+name(active)+' →</button>')+'</div>';
  main.innerHTML=(tab==='lineage'||tab==='home'?'':bar)+({home,lineage,places:journeys,atlas:overview,tree,cousins,index:exploreIndex,records,map:()=>diagram(sheet),gallery,library:collection,story:storyView})[page](id);
