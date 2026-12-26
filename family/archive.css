@@ -227,3 +227,5 @@ h1,h2,h3,#brand,.link,.node{font-family:var(--disp);font-weight:700;letter-spaci
 .hook img.face,.storyrow img.face,.storypic.face{object-position:50% 12%}
 
 .lifepics .lifepic.wide{grid-column:1/-1}.lifepic.wide .record{overflow-x:auto;border-radius:12px;background:#e9e7e1}.lifepics .lifepic.wide .record img{display:block;width:100%;min-width:640px;max-height:none;height:auto;border-radius:0}.lnbio .lifepic.wide .record img,#pinfo .lifepic.wide .record img{display:block;width:auto;max-width:none;height:200px;max-height:none;border-radius:0}
+
+.hooktext em{font-style:normal;font-weight:600;font-size:14px;color:#33426a}
