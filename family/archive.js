@@ -27,7 +27,7 @@ async function start(){
     const inside=document.querySelector('#embedded');
     if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.json?v=30',{credentials:'omit',redirect:'error'});
+      const res=await fetch('./archive.json?v=31',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
       data=await res.json();
     }
@@ -663,7 +663,7 @@ const storyPart=([a,b],pics=[])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+
 function chapterBlock(s,f){
  const circle=g=>'<div class="around"><h5>'+h(g[0])+'</h5><ul>'+g[1].map(([n,w,id])=>'<li>'+(id?'<button class="linkname" data-id="'+id+'">'+h(n)+'</button>':'<b>'+h(n)+'</b>')+(w?', '+h(w):'')+'</li>').join('')+'</ul><sup>'+h(g[2])+'</sup></div>';
  const own=data.links?.[s.key];
- return (own?'<p class="ownpage">To share this page, send this address: <a href="'+own+'/">badoo.net/family/'+own+'</a></p>':'')+'<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
+ return (own?'<p class="ownpage">To share this page, send this address: <a href="'+own+'/">badoo.net/family/'+own+'</a></p>':'')+(f.film?'<a class="film" target="_blank" rel="noopener noreferrer" href="'+h(f.film.url)+'"><img src="'+data.life.pics[f.film.pic].src+'" width="960" height="540" alt=""><span><b>▶ '+h(f.film.title)+'</b><small>'+h(f.film.note)+'</small></span></a>':'')+'<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
   f.chapters.map((c,i)=>'<section class="part" id="part'+i+'"><header><small>'+h(c.y)+'</small><h3>'+h(c.t)+'</h3></header>'+s.items.slice(c.from,c.to).map((x,j)=>storyPart(x,c.pics[j])).join('')+
    (c.x.length?'<div class="actions">'+c.x.map(e=>'<button data-exhibit="'+e+'">'+h(data.gallery[e][2])+': original records ↗</button>').join('')+'</div>':'')+
    (c.people.length?'<details class="circles" open><summary>'+h(f.ask)+'</summary>'+c.people.map(circle).join('')+'</details>':'')+'<button class="upward" data-scroll="reading-top">Back to the chapters ↑</button></section>').join('')+
