@@ -6,9 +6,11 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://badoo.goatcounter.com; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Family archive</title>
-<link rel="stylesheet" href="archive.css?v=25">
-<script defer src="archive.js?v=25"></script>
+<title>The Hill &amp; Munroe family tree</title>
+<meta property="og:title" content="The Hill &amp; Munroe family tree">
+<meta property="og:description" content="Follow the family tree, read the stories and see the records behind them.">
+<link rel="stylesheet" href="archive.css?v=26">
+<script defer src="archive.js?v=26"></script>
 </head>
 <body>
 <div id="gate">
@@ -18,18 +20,11 @@
       <p>Ships spell out messages with flags like these. This one says welcome.</p>
     </div>
     <div class="entry">
-      <h1>Family archive</h1>
-      <p>Follow the family tree, read individual stories and explore the records behind them.</p>
-      <form id="open" autocomplete="off">
-        <label for="secret" class="caps">Family key</label>
-        <input id="secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" maxlength="100">
-        <button type="submit" class="solid">Open archive <span aria-hidden="true">→</span></button>
-        <button id="choose" type="button">Choose a key file instead</button>
-        <input hidden id="file" type="file" accept=".txt,text/plain">
-        <div role="alert" id="error"></div>
-      </form>
-      <small>The key stays in this browser tab. Reloading the page locks the archive.</small>
-      <noscript>Enable JavaScript in this browser to open the archive.</noscript>
+      <h1>The Hill &amp; Munroe family tree</h1>
+      <p id="wait" role="status">Opening the family tree…</p>
+      <div role="alert" id="error"></div>
+      <button hidden type="button" class="solid" id="again">Try again <span aria-hidden="true">→</span></button>
+      <noscript>Enable JavaScript in this browser to open the family tree.</noscript>
     </div>
   </div>
 </div>
@@ -41,7 +36,7 @@
         <input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Search people" placeholder="Search the family…">
         <div id="results" hidden></div>
       </div>
-      <div class="tools"><a id="download" download="Family-history.pdf">Family book ↓</a><button id="lock">Lock</button></div>
+      <div class="tools"><a hidden id="download" download="Family-history.pdf">Family book ↓</a></div>
     </div>
     <div class="wrap nav">
       <nav aria-label="Archive sections">
@@ -51,6 +46,6 @@
     </div>
   </header>
   <main class="wrap" id="main" tabindex="-1"></main>
-  <footer class="wrap"><span>Private family edition</span><span>27 December 2026</span></footer>
+  <footer class="wrap"><span>The Hill &amp; Munroe family tree</span><span>27 December 2026</span></footer>
 </div>
 </body></html>

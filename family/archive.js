@@ -1,13 +1,13 @@
 'use strict';
 (() => {
 const $=s=>document.querySelector(s), main=$('#main'), results=$('#results'), query=$('#query');
-let data, people, active, page, pdfUrl, busy=false;
+let data, people, active, page, pdfUrl;
 const historyStack=[];
 const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function err(msg){$('#error').textContent=msg;}
-/* Visit counts for GoatCounter. Only a fixed section name is ever sent: never a person, a story, a search or the key. */
+/* Visit counts for GoatCounter. Only a fixed section name is ever sent: never a person, a story or a search. */
 const counted={home:'home',lineage:'tree',library:'stories',places:'places',index:'people',gallery:'gallery',map:'charts',records:'sources'};
 let lastCounted;
 function count(section){
@@ -20,62 +20,27 @@ function count(section){
  }catch{}
 }
 count();
-async function unlock(value){
-  if(busy||data)return;
-  err('');
-  const hex=value.trim();
-  $('#secret').value='';
-  if(!/^[0-9a-f]{32}$/i.test(hex))return err('Use the 32 characters on the family key line, or choose the key file.');
-  if(!window.crypto?.subtle)return err('Open the archive over HTTPS in a current browser.');
-  busy=true;
-  let stage=0;
+// The website reads archive.json. The copy kept at home has everything inside the page itself.
+async function start(){
+  const again=$('#again');again.hidden=true;err('');$('#wait').hidden=false;
   try{
-    const encoded=document.querySelector('#embedded');
-    let bytes;
-    if(encoded) bytes=bin(encoded.textContent.trim());
+    const inside=document.querySelector('#embedded');
+    if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.bin?v=25',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.json?v=26',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
-      bytes=new Uint8Array(await res.arrayBuffer());
+      data=await res.json();
     }
-    stage=1;
-    const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),pair=>parseInt(pair,16)),'AES-GCM',false,['decrypt']);
-    const buffer=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
-    stage=2;
-    data=JSON.parse(new TextDecoder().decode(buffer));
-    people=Object.values(data.people);
-    active=data.home;
-    pdfUrl=URL.createObjectURL(new Blob([bin(data.pdf)],{type:'application/pdf'}));
-    delete data.pdf;
-    $('#download').href=pdfUrl;
-    $('#brand').textContent=data.title;
-    $('#gate').hidden=true;
-    $('#book').hidden=false;
-    sheet=0;zoom=1;sessionStart();
-  }catch(e){
-    if(stage===2){lock();err('The archive could not be displayed. Refresh this page to load the latest version.');return;}
-    err(stage===0?'The archive could not load. Check the connection and try again.':'This key did not open the archive. Check the key file and try again.');
-  }finally{busy=false;}
+  }catch{data=undefined;$('#wait').hidden=true;err('The family tree could not load. Check the connection and try again.');again.hidden=false;return}
+  people=Object.values(data.people);
+  active=data.home;
+  if(data.pdf){pdfUrl=URL.createObjectURL(new Blob([bin(data.pdf)],{type:'application/pdf'}));delete data.pdf;$('#download').href=pdfUrl;$('#download').hidden=false}
+  $('#brand').textContent=data.title;
+  $('#gate').hidden=true;
+  $('#book').hidden=false;
+  sheet=0;zoom=1;sessionStart();
 }
-$('#open').addEventListener('submit',e=>{e.preventDefault();unlock($('#secret').value)});
-$('#choose').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';
- if(!f)return;
- if(f.size>8192)return err('Choose the small text file that came with the archive.');
- try{await unlock((await f.text()).match(/^\s*([a-f0-9]{32})\s*$/im)?.[1]||'')}catch{err('The key file could not be read.')}
-};
-function lock(){
-  lastCounted='';scene?.cleanup?.();scene=null;atlasView=null;locateId=null;ln=null;lnView=null;main.classList?.remove("whole");
-  if(pdfUrl)URL.revokeObjectURL(pdfUrl);
-  pdfUrl=undefined;data=null;people=null;page=null;active=null;historyStack.length=0;forward=[];viewHistory=[];trail='';storyKey='';
-  $('#book').hidden=true;$('#gate').hidden=false;
-  $('#brand').textContent='';$('#download').removeAttribute('href');
-  main.replaceChildren();clearSearch();err('');$('#secret').value='';$('#file').value='';
-  window.scrollTo(0,0);
-}
-$('#lock').onclick=()=>{lock();$('#secret').focus()};
-window.addEventListener('pagehide',lock);
+$('#again').onclick=start;
 const person=id=>data.people[id], name=id=>h(person(id).name);
 const children=id=>people.filter(q=>q.parents.includes(id)).map(q=>q.id);
 const partners=id=>data.unions.filter(a=>a.includes(id)).map(a=>a.find(x=>x!==id));
@@ -90,7 +55,7 @@ const source=n=>{
   const label=url&&/^https?:\/\//i.test(url)?'<a target="_blank" rel="noreferrer noopener" href="'+h(url)+'">'+h(title)+' ↗</a>':h(title);
   return '<div class="source"><span>['+n+']</span><div>'+label+(desc?'<p>'+h(desc)+'</p>':'')+'</div></div>';
 };
-const read=(p,text)=>'<a href="'+pdfUrl+'#page='+parseInt(p,10)+'" target="_blank" rel="noopener noreferrer">'+h(text)+' ↗</a>';
+const read=(p,text)=>!pdfUrl?'':'<a href="'+pdfUrl+'#page='+parseInt(p,10)+'" target="_blank" rel="noopener noreferrer">'+h(text)+' ↗</a>';
 const intro=(label,title,text)=>'<div class="intro"><p class="caps">'+h(label)+'</p><h1>'+h(title)+'</h1><p>'+h(text)+'</p></div>';
 function cousins(){
   return intro('Family groups','The ten cousins','The five sisters and their children, grouped by mother. Choose any name to explore that person’s family.')+
@@ -235,7 +200,7 @@ function home(){
  const pic=k=>data.life.pics[k];
  const near=Object.entries(data.lineage.places).filter(([k,p])=>p.xy&&p.ids.length&&pic(k)&&p.miles>2).sort((a,b)=>a[1].miles-b[1].miles).slice(0,6);
  const st=['sixfour','carrig','dromskehy','fivesib','manx','inventors','prence','bradford','marshill','notables','newengland','mayflower','farmplan','witches','concord','dunbar','shipyard'].filter(k=>data.stories.some(s=>s.key===k)&&(data.storyPics[k]||[]).length);
- return '<section class="hero"><div class="herotext">'+flagWord(first,first+', spelled in ship’s signal flags')+'<h1>'+n+' ancestors.<br>One fell off the Mayflower.</h1><p>Hello, '+h(first)+'. Go back '+far+' generations, meet the people who got you here, and find out where they came from.</p><p class="heronote">'+(sure.size-1)+' are on lines backed by records or published genealogies. The rest still need proof, and the tree says so.</p>'+
+ return '<section class="hero"><div class="herotext">'+flagWord(first,first+', spelled in ship’s signal flags')+'<h1>'+n+' ancestors.<br>One fell off the Mayflower.</h1><p>'+(data.public?'Start with '+h(first)+' and go back '+far+' generations. Meet the people on the way, and find out where they came from.':'Hello, '+h(first)+'. Go back '+far+' generations, meet the people who got you here, and find out where they came from.')+'</p><p class="heronote">'+(sure.size-1)+' are on lines backed by records or published genealogies. The rest still need proof, and the tree says so.</p>'+
  '<div class="heroacts"><button class="big" data-tab="lineage">Explore the tree</button><button class="big alt" data-surprise="1">Meet someone at random</button></div>'+
  '<div class="viewas"><span id="viewlabel">Whose tree is it?</span><div role="group" aria-labelledby="viewlabel">'+data.front.viewers.filter(v=>data.people[v]).map(v=>'<button data-viewer="'+v+'" aria-pressed="'+(v===me)+'">'+h(person(v).name.split(' ')[0])+'</button>').join('')+'</div></div></div>'+
  '<div class="heropics" aria-hidden="true">'+['mayflower','hingham','shelburne','essex','kilkenny'].filter(pic).slice(0,4).map(k=>'<img src="'+pic(k).src+'" alt="">').join('')+'</div></section>'+
@@ -330,7 +295,7 @@ function lnSvg(){
  return '<g id="lnstage">'+wires.join('')+cards.join('')+'</g>';
 }
 const lifeOf=id=>data.life.people[id]||{};
-const figure=(k,small)=>{const x=data.life.pics[k];return x?'<figure class="lifepic'+(small?' small':'')+(x.doc?' doc':'')+(x.wide?' wide':'')+'">'+(x.wide?'<div class="record" tabindex="0" role="group" aria-label="Picture of the record">':'')+'<img src="'+x.src+'" alt="'+h(x.cap)+'" loading="lazy">'+(x.wide?'</div>':'')+'<figcaption>'+h(x.cap)+'. '+(x.page?'<a target="_blank" rel="noopener noreferrer" href="'+h(x.page)+'">'+h(x.by==='Unknown'||x.by==='See source page'?'Source':x.by)+', '+h(x.lic)+' ↗</a>'+(x.terms?' <a target="_blank" rel="noopener noreferrer" href="'+h(x.terms)+'">Licence ↗</a>':''):h(x.by==='Unknown'?x.lic:x.by+'. '+x.lic))+'</figcaption></figure>':''};
+const figure=(k,small)=>{const x=data.life.pics[k];return x?'<figure class="lifepic'+(small?' small':'')+(x.doc?' doc':'')+(x.wide?' wide':'')+'">'+(x.wide?'<div class="record" tabindex="0" role="group" aria-label="Picture of the record">':'')+'<img'+(x.size?' width="'+x.size[0]+'" height="'+x.size[1]+'"':'')+' src="'+x.src+'" alt="'+h(x.cap)+'" loading="lazy">'+(x.wide?'</div>':'')+'<figcaption>'+h(x.cap)+'. '+(x.page?'<a target="_blank" rel="noopener noreferrer" href="'+h(x.page)+'">'+h(x.by==='Unknown'||x.by==='See source page'?'Source':x.by)+', '+h(x.lic)+' ↗</a>'+(x.terms?' <a target="_blank" rel="noopener noreferrer" href="'+h(x.terms)+'">Licence ↗</a>':''):h(x.by==='Unknown'?x.lic:x.by+'. '+x.lic))+'</figcaption></figure>':''};
 function lifeDay(id,open){
  const k=lifeOf(id).day,x=k&&data.life.days[k];if(!x)return '';
  return '<details class="lifeday"'+(open?' open':'')+'><summary>A day in their world <small>'+h(x[0])+'</small></summary><p>'+h(x[1])+'</p><small>Reconstructed from the history of the place and period. It is not a record of this person’s own day.</small></details>';
@@ -697,7 +662,8 @@ const storyPart=([a,b],pics=[])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+
 // A whole life on one page: a list of chapters, then each chapter with its pictures and the people who were around at the time.
 function chapterBlock(s,f){
  const circle=g=>'<div class="around"><h5>'+h(g[0])+'</h5><ul>'+g[1].map(([n,w,id])=>'<li>'+(id?'<button class="linkname" data-id="'+id+'">'+h(n)+'</button>':'<b>'+h(n)+'</b>')+(w?', '+h(w):'')+'</li>').join('')+'</ul><sup>'+h(g[2])+'</sup></div>';
- return '<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
+ const own=data.links?.[s.key];
+ return (own?'<p class="ownpage">To share this page, send this address: <a href="'+own+'/">badoo.net/family/'+own+'</a></p>':'')+'<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
   f.chapters.map((c,i)=>'<section class="part" id="part'+i+'"><header><small>'+h(c.y)+'</small><h3>'+h(c.t)+'</h3></header>'+s.items.slice(c.from,c.to).map((x,j)=>storyPart(x,c.pics[j])).join('')+
    (c.x.length?'<div class="actions">'+c.x.map(e=>'<button data-exhibit="'+e+'">'+h(data.gallery[e][2])+': original records ↗</button>').join('')+'</div>':'')+
    (c.people.length?'<details class="circles" open><summary>'+h(f.ask)+'</summary>'+c.people.map(circle).join('')+'</details>':'')+'<button class="upward" data-scroll="reading-top">Back to the chapters ↑</button></section>').join('')+
@@ -853,4 +819,5 @@ document.addEventListener('click',e=>{
   else if(btn.id==='forward')travel(1);
 });
 const gateFlags=$('#gateflags');if(gateFlags)gateFlags.innerHTML=flagWord('WELCOME','Welcome, spelled in ship’s signal flags');
+start();
 })();
