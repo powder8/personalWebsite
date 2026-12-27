@@ -27,7 +27,7 @@ async function start(){
     const inside=document.querySelector('#embedded');
     if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.json?v=34',{credentials:'omit',redirect:'error'});
+      const res=await fetch('./archive.json?v=35',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
       data=await res.json();
     }
@@ -313,6 +313,7 @@ function lnPanel(){
  const rel=lnRelation(ids.length-1,ln.down);
  const up=person(id).parents,g=up.length?lnGrade(id,up[0]):null;
  return '<div class="lnbio"><p class="caps">'+h(rel?rel+' of '+gName(ln.root).replace(/&[^;]+;/g,m=>({'&amp;':'&','&#39;':"'",'&quot;':'"'}[m]||m)):p.role)+'</p><h2 tabindex="-1">'+name(id)+'</h2><p class="lnwhen">'+h([p.when,p.where||(w?w.name+', '+w.county:'')].filter(Boolean).join(' · ')||p.role)+'</p><div class="hoist">'+flagWord(firstName(id),p.name+': first name in signal flags')+'</div>'+
+ (data.homes?.[id]?'<div class="actions"><button class="mainact" data-id="'+id+'">Read the whole story →</button></div>':'')+
  (weak?'<p class="lnflag '+weak.g+'"><b>'+(weak.g==='u'?'Unproven line.':'Probable line.')+'</b> The connection to the family depends on '+(weak.c===id?'this person':name(weak.c))+' being a child of '+name(weak.p)+'. '+lnWords[weak.g][1]+'</p>':'')+
  lifeKnown(id)+(lifeOf(id).pics?figure(lifeOf(id).pics[0]):'')+
  p.bio.split('\n\n').map(b=>'<p>'+h(b)+'</p>').join('')+lifeDay(id)+lifeSee(id)+
@@ -320,7 +321,7 @@ function lnPanel(){
  kin('Parents'+(up.length?' <small class="lng '+(g||'c')+'">'+lnWords[g][0]+'</small>':''),up)+kin(partners(id).length>1?'Spouses':'Spouse',partners(id))+kin('Children in the tree',children(id))+
  (!up.length&&p.deep?'<p class="lnend">The trail stops here for now. No parents have been found.</p>':'')+
  (other>1?'<p class="lnend">This person appears '+other+' times in the tree, because cousins married further down the line.</p>':'')+
- '<div class="actions"><button class="mainact" data-id="'+id+'">Full profile'+(p.stories.length?' and stories':'')+' ↗</button>'+(id!==ln.root?'<button data-lnroot="'+id+'">Start the tree here</button>':'')+'</div>'+
+ '<div class="actions">'+(data.homes?.[id]?'':'<button class="mainact" data-id="'+id+'">Full profile'+(p.stories.length?' and stories':'')+' ↗</button>')+(id!==ln.root?'<button data-lnroot="'+id+'">Start the tree here</button>':'')+'</div>'+
  (ids.length>2?'<details><summary>The line, step by step · '+(ids.length-1)+' generations</summary><ol class="lnline">'+ids.map((x,i)=>'<li><button data-lnsel="'+h(ids.slice(0,i+1).join('>'))+'">'+h(person(x).name)+'</button>'+(i?' <small class="lng '+((ln.down?lnGrade(x,ids[i-1]):lnGrade(ids[i-1],x))||'c')+'">'+lnWords[ln.down?lnGrade(x,ids[i-1]):lnGrade(ids[i-1],x)][0]+'</small>':'')+'</li>').join('')+'</ol></details>':'')+
  '<details><summary>Sources · '+p.sources.length+'</summary>'+(p.web?'<div class="source"><span></span><div><a target="_blank" rel="noreferrer noopener" href="'+h(p.web)+'">Page for this family in Pane-Joyce ↗</a></div></div>':'')+p.sources.map(source).join('')+'</details></div>';
 }
@@ -663,8 +664,7 @@ const storyPart=([a,b],pics=[])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+
 // A whole life on one page: a list of chapters, then each chapter with its pictures and the people who were around at the time.
 function chapterBlock(s,f){
  const circle=g=>'<div class="around"><h5>'+h(g[0])+'</h5><ul>'+g[1].map(([n,w,id])=>'<li>'+(id?'<button class="linkname" data-id="'+id+'">'+h(n)+'</button>':'<b>'+h(n)+'</b>')+(w?', '+h(w):'')+'</li>').join('')+'</ul><sup>'+h(g[2])+'</sup></div>';
- const own=data.links?.[s.key];
- return (own?'<p class="ownpage">To share this page, send this address: <a href="'+own+'/">badoo.net/family/'+own+'</a></p>':'')+(f.film?'<a class="film" target="_blank" rel="noopener noreferrer" href="'+h(f.film.url)+'"><img src="'+data.life.pics[f.film.pic].src+'" width="960" height="540" alt=""><span><b>▶ '+h(f.film.title)+'</b><small>'+h(f.film.note)+'</small></span></a>':'')+'<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
+ return (f.film?'<a class="film" target="_blank" rel="noopener noreferrer" href="'+h(f.film.url)+'"><img src="'+data.life.pics[f.film.pic].src+'" width="960" height="540" alt=""><span><b>▶ '+h(f.film.title)+'</b><small>'+h(f.film.note)+'</small></span></a>':'')+'<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
   f.chapters.map((c,i)=>'<section class="part" id="part'+i+'"><header><small>'+h(c.y)+'</small><h3>'+h(c.t)+'</h3></header>'+s.items.slice(c.from,c.to).map((x,j)=>storyPart(x,c.pics[j])).join('')+
    (c.x.length?'<div class="actions">'+c.x.map(e=>'<button data-exhibit="'+e+'">'+h(data.gallery[e][2])+': original records ↗</button>').join('')+'</div>':'')+
    (c.people.length?'<details class="circles" open><summary>'+h(f.ask)+'</summary>'+c.people.map(circle).join('')+'</details>':'')+'<button class="upward" data-scroll="reading-top">Back to the chapters ↑</button></section>').join('')+
@@ -688,7 +688,7 @@ function tree(id){
    '<section class="dossier profile" aria-label="Person and stories"><div class="identity">'+portrait(id)+'<div><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1></div></div><div class="hoist">'+flagWord(firstName(id),person(id).name+': first name in signal flags')+'</div>'+bio+
    '<div class="actions">'+(chapters.length?'<button class="mainact" data-scroll="reading">Read '+chapters.length+(chapters.length===1?' family story':' family stories')+' ↓</button>':'')+'<button data-scroll="proof">'+q.sources.length+(q.sources.length===1?' source':' sources')+'</button>'+
    (links.length?'<button data-exhibit="'+links[0][1]+'">Gallery ↗</button>':'')+'</div>'+
-   '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+(chapters.length?((data.longform||{})[chapters[0]]&&storyFor(chapters[0]).who!==id?'<div class="nextreads">'+preview(storyFor(chapters[0]))+'</div>':articleBlock(chapters[0])):'<p class="lnend">No longer story has been written about '+name(id)+' yet.</p>')+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
+   '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+(chapters.length?((data.longform||{})[chapters[0]]&&(data.links||storyFor(chapters[0]).who!==id)?'<div class="nextreads">'+preview(storyFor(chapters[0]))+'</div>':articleBlock(chapters[0])):'<p class="lnend">No longer story has been written about '+name(id)+' yet.</p>')+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
    '<div id="proof">'+evidence(q.sources,'Profile sources')+(q.web?'<a target="_blank" rel="noreferrer noopener" href="'+h(q.web)+'">'+(q.web.includes('wikitree')?'Records and discussion on WikiTree':'Page for this family in Pane-Joyce')+' ↗</a>':'')+(q.pages?read(q.pages,'Read the book · pp. '+q.pages):'')+'</div></section></div>';
 }
 function collection(){
@@ -722,7 +722,11 @@ function render(tab,id,view=sheet,key=storyKey,keep=null){
  main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
 }
 function stateNow(){return [page,active,sheet,storyKey]}
+// On the website, some lives have a page of their own (badoo.net/family/martha). Everything about them leads there.
+function leave(slug){try{history.replaceState({...history.state,resume:[data.home,stateNow()]},'')}catch{}location.href=slug+'/'}
 function go(tab,id=active,view=sheet,key=storyKey){
+ const own=tab==='tree'?data.homes?.[id]:tab==='story'?data.links?.[key]:'';
+ if(own)return leave(own);
  if(tab!==page||active!==id||view!==sheet||key!==storyKey){
   historyStack.push(stateNow());forward=[];
   if(trail){
@@ -731,11 +735,22 @@ function go(tab,id=active,view=sheet,key=storyKey){
  }
  render(tab,id,view,key);
 }
-function sessionStart(){
- forward=[];pointer=0;storyKey='';viewHistory=[['home',active,0,'']];
- try{trail=crypto.randomUUID();history.replaceState({trail,step:0},'')}catch{trail=''}
- render('home',active,0);
+// Where to begin: where the reader left off, or where a link such as #person=adele, #tree=frank or #story=manx points
+function opening(){
+ let back;try{back=history.state?.resume}catch{}
+ if(back&&data.people[back[0]]&&data.people[back[1][1]]){data.home=back[0];return back[1]}
+ const [,kind,key]=(location.hash||'').match(/^#(person|tree|story)=(\w+)$/)||[],has=o=>Object.prototype.hasOwnProperty.call(o,key);
+ if(kind==='story'){const s=data.stories.find(x=>x.key===key);if(s&&!data.links?.[key])return ['story',s.who,0,key]}
+ else if(kind&&has(data.people))return [kind==='tree'||data.homes?.[key]?'lineage':'tree',key,0,''];
+ return ['home',active,0,''];
 }
+function sessionStart(){
+ const first=opening();
+ forward=[];pointer=0;storyKey='';viewHistory=[first];
+ try{trail=crypto.randomUUID();history.replaceState({trail,step:0},'',location.pathname)}catch{trail=''}
+ render(...first);if(first[0]==='tree')mobilePanel('bio');
+}
+window.addEventListener('hashchange',()=>{if(/^#(person|tree|story)=/.test(location.hash))location.reload()}); // such a link was opened while the site was already open
 window.addEventListener('popstate',e=>{
  if(!data||!trail||!e.state||e.state.trail!==trail)return;
  const n=e.state.step;
