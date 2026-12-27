@@ -236,3 +236,11 @@ h1,h2,h3,#brand,.link,.node{font-family:var(--disp);font-weight:700;letter-spaci
 .circles{background:#f5f7fc;border:1px solid #d9dfec;border-radius:14px;padding:14px 18px;margin:26px 0 12px}.circles summary{font:700 16px/1.35 var(--disp);cursor:pointer}.around{margin-top:14px}.around h5{font:700 14.5px/1.35 var(--disp);margin:0 0 5px;color:#112147}.around ul{margin:0;padding:0;list-style:none}.around li{font:15.5px/1.5 var(--disp);color:#1c2a4d;padding:3px 0}.around sup{font:11px/1.2 sans-serif;color:#941e18}.linkname{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#1d49b0;text-decoration:underline;text-underline-offset:2px}
 .upward{background:none;border:0;padding:8px 0;font:600 14px/1.3 var(--disp);color:#1d49b0}.dates{margin:14px 0}.dates div{display:grid;grid-template-columns:minmax(130px,.42fr) 1fr;gap:14px;padding:8px 0;border-bottom:1px solid #e2e6ef;font:16px/1.45 var(--disp)}.dates dt{font-weight:700}.dates dd{margin:0}
 @media(max-width:700px){.contents ol{columns:1}.dates div{grid-template-columns:1fr;gap:1px}}
+/* The page that opens from a shared link */
+.shared main{max-width:860px;padding-top:28px;padding-bottom:60px}
+.sharenote{padding:18vh 0;text-align:center;font-size:19px}
+.sharemore{margin:18px 0;padding-left:20px;line-height:1.6}
+.sharerefs{margin-top:36px}
+.sharerefs ol{list-style:none;margin:16px 0 0;padding:0}
+.sharerefs li{margin:0 0 14px;line-height:1.5;overflow-wrap:anywhere}
+.sharerefs summary{cursor:pointer;font-weight:700}
