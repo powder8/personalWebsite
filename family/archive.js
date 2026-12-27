@@ -34,7 +34,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=22',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=23',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -193,7 +193,7 @@ function route(id){
 function journeys(){
  return intro('Places','Where we come from','See the villages the family left, find who lived in each, and plan a visit.')+originMap()+'<h2 class="further">Places with a story</h2>'+
  '<div class="destinations">'+data.places.map(([title,tag,lab,info,id,key,plate,links])=>
- '<article><button data-story="'+key+'" class="illustration '+plate+'" aria-label="Read '+h(title)+'">'+artwork(plate)+'</button><div class="placetext"><p class="caps">'+h(tag)+'</p><h2>'+h(title)+'</h2><b>'+h(lab)+'</b><p>'+h(info)+'</p><div class="actions"><button class="mainact" data-story="'+key+'">Read story ↗</button><button data-id="'+id+'">'+name(id)+'</button></div><div class="placelinks">'+(key==='fog'?'<a target="_blank" rel="noopener noreferrer" href="'+h(data.walk)+'">Walking directions ↗</a>':'')+links.map(([n,label])=>'<a href="'+h(data.refs[n][2])+'" target="_blank" rel="noopener noreferrer">'+h(label)+' ↗</a>').join('')+'</div></div></article>').join('')+'</div>'+read(46,'Open the travel chapter');
+ '<article><button data-story="'+key+'" class="illustration '+plate+'" aria-label="Read '+h(title)+'">'+artwork(plate)+'</button><div class="placetext"><p class="caps">'+h(tag)+'</p><h2>'+h(title)+'</h2><b>'+h(lab)+'</b><p>'+h(info)+'</p><div class="actions"><button class="mainact" data-story="'+key+'">Read story ↗</button><button data-id="'+id+'">'+name(id)+'</button></div><div class="placelinks">'+(key===data.walkFrom?'<a target="_blank" rel="noopener noreferrer" href="'+h(data.walk)+'">Walking directions ↗</a>':'')+links.map(([n,label])=>'<a href="'+h(data.refs[n][2])+'" target="_blank" rel="noopener noreferrer">'+h(label)+' ↗</a>').join('')+'</div></div></article>').join('')+'</div>'+read(46,'Open the travel chapter');
 }
 let scene=null, atlasView=null, locateId=null;
 // Home page, signal flags and the viewer switch
@@ -675,7 +675,7 @@ function lines(id){
   '<div class="switches"><button data-location="1">Branch map</button><button data-tab="cousins">Ten cousins</button><button data-sheet="3">'+h(data.maps[3][0])+'</button><button data-story="plymouth">'+h(data.maps[7][0])+'</button></div></section>';
 }
 const evidence=(refs,label='Sources')=>'<details><summary>'+label+' · '+refs.length+'</summary>'+refs.map(source).join('')+'</details>';
-const plateIndex={fog:0,art:0,crystal:1,radio:3,oregon:4,pigeons:5,norm:6,plymouth:7,frances:8,harvard:9,reports:9,captain:10,wedding:11,stage:12,badger:13,nayland:15,hollow:15,manx:16,census:16,visit:15};
+const plateIndex={crystal:1,radio:3,oregon:4,norm:6,plymouth:7,frances:8,harvard:9,reports:9,captain:10,wedding:11,badger:13,nayland:15,hollow:15,manx:16,census:16,visit:15};
 function bradfordPath(){
  const T=data.front.lanes;
  const line=to=>{let hit=null;(function walk(id,path){if(hit)return;if(id===to){hit=path;return}for(const x of person(id).parents)walk(x,[...path,x])})(data.home,[data.home]);return hit&&hit.reverse()};
@@ -693,11 +693,21 @@ function evidencePath(){
  });
  return '<section class="proofpath"><div class="caps">Twelve generations · one step still probable</div><ol>'+rows.join('')+'</ol><div class="actions"><button class="mainact" data-sheet="7">View branch map ↗</button><button data-exhibit="9">Class reports ↗</button>'+read('37','View the lineage')+'<button data-exhibit="10">Read the obituary ↗</button></div></section>';
 }
+const storyPart=([a,b],pics=[])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+b.split('\n\n').map(x=>'<p>'+h(x).replace(/\[[\d, –-]+\]/g,m=>'<sup>'+m+'</sup>').replace(/\n/g,'<br>')+'</p>').join('')+(pics.length?'<div class="lifepics">'+pics.map(x=>figure(x)).join('')+'</div>':'')+'</section>';
+// A whole life on one page: a list of chapters, then each chapter with its pictures and the people who were around at the time.
+function chapterBlock(s,f){
+ const circle=g=>'<div class="around"><h5>'+h(g[0])+'</h5><ul>'+g[1].map(([n,w,id])=>'<li>'+(id?'<button class="linkname" data-id="'+id+'">'+h(n)+'</button>':'<b>'+h(n)+'</b>')+(w?', '+h(w):'')+'</li>').join('')+'</ul><sup>'+h(g[2])+'</sup></div>';
+ return '<nav class="contents" aria-label="Chapters"><h3>On this page</h3><ol>'+f.chapters.map((c,i)=>'<li><button data-scroll="part'+i+'"><b>'+h(c.t)+'</b><small>'+h(c.y)+'</small></button></li>').join('')+(f.dates?'<li><button data-scroll="partdates"><b>Every date</b><small>One list</small></button></li>':'')+'</ol></nav>'+
+  f.chapters.map((c,i)=>'<section class="part" id="part'+i+'"><header><small>'+h(c.y)+'</small><h3>'+h(c.t)+'</h3></header>'+s.items.slice(c.from,c.to).map((x,j)=>storyPart(x,c.pics[j])).join('')+
+   (c.x.length?'<div class="actions">'+c.x.map(e=>'<button data-exhibit="'+e+'">'+h(data.gallery[e][2])+': original records ↗</button>').join('')+'</div>':'')+
+   (c.people.length?'<details class="circles" open><summary>'+h(f.ask)+'</summary>'+c.people.map(circle).join('')+'</details>':'')+'<button class="upward" data-scroll="reading-top">Back to the chapters ↑</button></section>').join('')+
+  (f.dates?'<section class="part" id="partdates"><header><small>One list</small><h3>Every date</h3></header><dl class="dates">'+f.dates.map(([a,b])=>'<div><dt>'+h(a)+'</dt><dd>'+h(b)+'</dd></div>').join('')+'</dl></section>':'');
+}
 function articleBlock(k,expanded=false){
- const s=storyFor(k),idx=plateIndex[k];
- const blocks=s.items.map(([a,b])=>'<section class="storypart"><h3>'+h(a)+'</h3>'+b.split('\n\n').map(x=>'<p>'+h(x).replace(/\[[\d, –-]+\]/g,m=>'<sup>'+m+'</sup>').replace(/\n/g,'<br>')+'</p>').join('')+'</section>').join('');
+ const s=storyFor(k),idx=plateIndex[k],f=(data.longform||{})[k];
+ const blocks=f?chapterBlock(s,f):s.items.map(x=>storyPart(x)).join('');
  const mark=k==='harvard'||k==='reports'?'<div class="actions">'+read('34','View original page')+'<button data-exhibit="9">Both reports ↗</button></div>':idx===undefined?'':'<button class="evidenceLink" data-exhibit="'+idx+'">'+artwork(s.plate)+'<span>Explore original records ↗</span></button>';
- return '<article class="longread"><div class="caps">'+h(s.tag)+'</div><h2>'+h(s.title)+'</h2><p class="deck">'+h(s.deck)+'</p>'+((data.storyPics[k]||[]).length?'<div class="lifepics">'+data.storyPics[k].map(x=>figure(x)).join('')+'</div>':'')+(k==='plymouth'?evidencePath():k==='bradford'?bradfordPath():'')+mark+
+ return '<article class="longread'+(f?' chaptered':'')+'"'+(f?' id="reading-top"':'')+'><div class="caps">'+h(s.tag)+'</div><h2>'+h(s.title)+'</h2><p class="deck">'+h(s.deck)+'</p>'+(!f&&(data.storyPics[k]||[]).length?'<div class="lifepics">'+data.storyPics[k].map(x=>figure(x)).join('')+'</div>':'')+(k==='plymouth'?evidencePath():k==='bradford'?bradfordPath():'')+mark+
   blocks+'<div class="storyfamily"><div class="caps">Explore people in this story</div>'+badges([...new Set([s.who,...s.related])])+'</div>'+
   evidence(s.refs,'Story sources')+'</article>';
 }
@@ -711,7 +721,7 @@ function tree(id){
    '<section class="dossier profile" aria-label="Person and stories"><div class="identity">'+portrait(id)+'<div><p class="caps">'+h(q.role)+'</p><h1>'+name(id)+'</h1></div></div><div class="hoist">'+flagWord(firstName(id),person(id).name+': first name in signal flags')+'</div>'+bio+
    '<div class="actions">'+(chapters.length?'<button class="mainact" data-scroll="reading">Read '+chapters.length+(chapters.length===1?' family story':' family stories')+' ↓</button>':'')+'<button data-scroll="proof">'+q.sources.length+(q.sources.length===1?' source':' sources')+'</button>'+
    (links.length?'<button data-exhibit="'+links[0][1]+'">Gallery ↗</button>':'')+'</div>'+
-   '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+(chapters.length?articleBlock(chapters[0]):'<p class="lnend">No longer story has been written about '+name(id)+' yet.</p>')+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
+   '<div id="reading"><div class="rlined"><span>Family stories</span></div>'+(chapters.length?((data.longform||{})[chapters[0]]&&storyFor(chapters[0]).who!==id?'<div class="nextreads">'+preview(storyFor(chapters[0]))+'</div>':articleBlock(chapters[0])):'<p class="lnend">No longer story has been written about '+name(id)+' yet.</p>')+ (other?'<h3 class="further">More from this branch</h3><div class="nextreads">'+other+'</div>':'')+'</div>'+
    '<div id="proof">'+evidence(q.sources,'Profile sources')+(q.web?'<a target="_blank" rel="noreferrer noopener" href="'+h(q.web)+'">'+(q.web.includes('wikitree')?'Records and discussion on WikiTree':'Page for this family in Pane-Joyce')+' ↗</a>':'')+(q.pages?read(q.pages,'Read the book · pp. '+q.pages):'')+'</div></section></div>';
 }
 function collection(){
