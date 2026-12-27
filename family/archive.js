@@ -34,7 +34,7 @@ async function unlock(value){
     let bytes;
     if(encoded) bytes=bin(encoded.textContent.trim());
     else{
-      const res=await fetch('./archive.bin?v=23',{credentials:'omit',cache:'no-store',redirect:'error'});
+      const res=await fetch('./archive.bin?v=24',{credentials:'omit',cache:'no-store',redirect:'error'});
       if(!res.ok)throw Error('archive');
       bytes=new Uint8Array(await res.arrayBuffer());
     }
@@ -234,7 +234,7 @@ function home(){
  const me=data.home,sure=solid(me),d=reach(me),n=d.size-1,far=Math.max(...d.values()),first=person(me).name.split(' ')[0];
  const pic=k=>data.life.pics[k];
  const near=Object.entries(data.lineage.places).filter(([k,p])=>p.xy&&p.ids.length&&pic(k)&&p.miles>2).sort((a,b)=>a[1].miles-b[1].miles).slice(0,6);
- const st=['sixfour','carrig','dromskehy','fivesib','manx','inventors','prence','skis','bradford','marshill','notables','newengland','mayflower','farmplan','witches','concord','dunbar','shipyard'].filter(k=>data.stories.some(s=>s.key===k)&&(data.storyPics[k]||[]).length);
+ const st=['sixfour','carrig','dromskehy','fivesib','manx','inventors','prence','bradford','marshill','notables','newengland','mayflower','farmplan','witches','concord','dunbar','shipyard'].filter(k=>data.stories.some(s=>s.key===k)&&(data.storyPics[k]||[]).length);
  return '<section class="hero"><div class="herotext">'+flagWord(first,first+', spelled in ship’s signal flags')+'<h1>'+n+' ancestors.<br>One fell off the Mayflower.</h1><p>Hello, '+h(first)+'. Go back '+far+' generations, meet the people who got you here, and find out where they came from.</p><p class="heronote">'+(sure.size-1)+' are on lines backed by records or published genealogies. The rest still need proof, and the tree says so.</p>'+
  '<div class="heroacts"><button class="big" data-tab="lineage">Explore the tree</button><button class="big alt" data-surprise="1">Meet someone at random</button></div>'+
  '<div class="viewas"><span id="viewlabel">Whose tree is it?</span><div role="group" aria-labelledby="viewlabel">'+data.front.viewers.filter(v=>data.people[v]).map(v=>'<button data-viewer="'+v+'" aria-pressed="'+(v===me)+'">'+h(person(v).name.split(' ')[0])+'</button>').join('')+'</div></div></div>'+
@@ -675,7 +675,7 @@ function lines(id){
   '<div class="switches"><button data-location="1">Branch map</button><button data-tab="cousins">Ten cousins</button><button data-sheet="3">'+h(data.maps[3][0])+'</button><button data-story="plymouth">'+h(data.maps[7][0])+'</button></div></section>';
 }
 const evidence=(refs,label='Sources')=>'<details><summary>'+label+' · '+refs.length+'</summary>'+refs.map(source).join('')+'</details>';
-const plateIndex={crystal:1,radio:3,oregon:4,norm:6,plymouth:7,frances:8,harvard:9,reports:9,captain:10,wedding:11,badger:13,nayland:15,hollow:15,manx:16,census:16,visit:15};
+const plateIndex={crystal:1,radio:3,oregon:4,norm:6,plymouth:7,frances:8,harvard:9,wedding:11,badger:13,nayland:15,hollow:15,manx:16,census:16,visit:15};
 function bradfordPath(){
  const T=data.front.lanes;
  const line=to=>{let hit=null;(function walk(id,path){if(hit)return;if(id===to){hit=path;return}for(const x of person(id).parents)walk(x,[...path,x])})(data.home,[data.home]);return hit&&hit.reverse()};
@@ -706,7 +706,7 @@ function chapterBlock(s,f){
 function articleBlock(k,expanded=false){
  const s=storyFor(k),idx=plateIndex[k],f=(data.longform||{})[k];
  const blocks=f?chapterBlock(s,f):s.items.map(x=>storyPart(x)).join('');
- const mark=k==='harvard'||k==='reports'?'<div class="actions">'+read('34','View original page')+'<button data-exhibit="9">Both reports ↗</button></div>':idx===undefined?'':'<button class="evidenceLink" data-exhibit="'+idx+'">'+artwork(s.plate)+'<span>Explore original records ↗</span></button>';
+ const mark=k==='harvard'?'<div class="actions">'+read('34','View original page')+'<button data-exhibit="9">Both reports ↗</button></div>':idx===undefined?'':'<button class="evidenceLink" data-exhibit="'+idx+'">'+artwork(s.plate)+'<span>Explore original records ↗</span></button>';
  return '<article class="longread'+(f?' chaptered':'')+'"'+(f?' id="reading-top"':'')+'><div class="caps">'+h(s.tag)+'</div><h2>'+h(s.title)+'</h2><p class="deck">'+h(s.deck)+'</p>'+(!f&&(data.storyPics[k]||[]).length?'<div class="lifepics">'+data.storyPics[k].map(x=>figure(x)).join('')+'</div>':'')+(k==='plymouth'?evidencePath():k==='bradford'?bradfordPath():'')+mark+
   blocks+'<div class="storyfamily"><div class="caps">Explore people in this story</div>'+badges([...new Set([s.who,...s.related])])+'</div>'+
   evidence(s.refs,'Story sources')+'</article>';
@@ -726,7 +726,7 @@ function tree(id){
 }
 function collection(){
  return intro('Family library','Stories','Choose a story to read it here. Each one links to people in the tree and the records behind the account.')+
-   '<div class="shelf">'+['start','sixfour','fivesib','inventors','prence','bradford','notables','newengland','mayflower','visit','nayland','manx','everett','plymouth','captain','wedding','harvard','badger',...data.stories.map(x=>x.key).filter(k=>!['start','sixfour','fivesib','inventors','prence','bradford','notables','newengland','mayflower','visit','nayland','manx','everett','plymouth','captain','wedding','harvard','badger'].includes(k))].map(k=>preview(storyFor(k))).join('')+'</div>';
+   '<div class="shelf">'+['start','sixfour','fivesib','inventors','prence','bradford','notables','newengland','mayflower','visit','nayland','manx','everett','plymouth','wedding','harvard','badger',...data.stories.map(x=>x.key).filter(k=>!['start','sixfour','fivesib','inventors','prence','bradford','notables','newengland','mayflower','visit','nayland','manx','everett','plymouth','wedding','harvard','badger'].includes(k))].map(k=>preview(storyFor(k))).join('')+'</div>';
 }
 function storyView(){
  const current=storyFor(storyKey);
