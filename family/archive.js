@@ -27,7 +27,7 @@ async function start(){
     const inside=document.querySelector('#embedded');
     if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.json?v=31',{credentials:'omit',redirect:'error'});
+      const res=await fetch('./archive.json?v=32',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
       data=await res.json();
     }
@@ -205,6 +205,7 @@ function home(){
  '<div class="viewas"><span id="viewlabel">Whose tree is it?</span><div role="group" aria-labelledby="viewlabel">'+data.front.viewers.filter(v=>data.people[v]).map(v=>'<button data-viewer="'+v+'" aria-pressed="'+(v===me)+'">'+h(person(v).name.split(' ')[0])+'</button>').join('')+'</div></div></div>'+
  '<div class="heropics" aria-hidden="true">'+['mayflower','hingham','shelburne','essex','kilkenny'].filter(pic).slice(0,4).map(k=>'<img src="'+pic(k).src+'" alt="">').join('')+'</div></section>'+
  '<section class="block"><h2>Start with one of these people</h2><div class="hooks">'+data.front.hooks.filter(x=>data.people[x[0]]&&pic(x[1])).map(([id,k,t,s,st])=>'<button class="hook" '+(st?'data-story="'+st+'"':'data-meet="'+id+'"')+'><img'+(pic(k).family?' class="face"':'')+' src="'+pic(k).src+'" alt="" loading="lazy"><span class="hooktext"><strong>'+h(t)+'</strong><span>'+h(s)+'</span><small>'+name(id)+(d.has(id)?'<br>'+(sure.has(id)?kinWord(d.get(id)):kinWord(d.get(id)).replace('Your','Possibly your')):'')+'</small><em>'+(st?'Read the story':'See their page')+' →</em></span></button>').join('')+'</div></section>'+
+ (data.films&&data.films.length>1?'<section class="block"><h2>'+(data.films.length===4?'Four grandparents, four films':'Films')+'</h2><div class="films">'+data.films.map(([k,name])=>{const f=data.longform[k].film;return '<a target="_blank" rel="noopener noreferrer" href="'+h(f.url)+'"><img src="'+pic(f.pic).src+'" width="960" height="540" alt="" loading="lazy"><strong>▶ '+h(name)+'</strong></a>'}).join('')+'</div></section>':'')+
  '<section class="block time"><h2>Who was alive in…</h2><div class="tmbar"><output id="tmyear">'+year+'</output><input id="tmslide" type="range" min="1450" max="1960" value="'+year+'" aria-label="Year"><button id="tmplay" class="big alt">Sail forward</button></div><div id="tmout">'+timeRow()+'</div><small>Counts only ancestors whose birth year is known or estimated.</small></section>'+
  '<section class="block"><h2>Good stories</h2><div class="storyrow">'+st.map(k=>{const s=storyFor(k);return '<button data-story="'+k+'"><img'+(pic(data.storyPics[k][0]).family?' class="face"':'')+' src="'+pic(data.storyPics[k][0]).src+'" alt="" loading="lazy"><strong>'+h(s.title)+'</strong><span>'+h(s.deck)+'</span></button>'}).join('')+'</div><button class="textlink" data-tab="library">All '+data.stories.length+' stories</button></section>'+
  '<section class="block"><h2>Day trips from London</h2><div class="trips">'+near.map(([k,p])=>'<button data-trip="'+k+'"><img src="'+pic(k).src+'" alt="" loading="lazy"><strong>'+h(p.name)+'</strong><span>'+p.miles+' miles · '+p.ids.length+(p.ids.length===1?' ancestor':' ancestors')+'</span></button>').join('')+'</div><button class="textlink" data-tab="places">See every place on the map</button></section>'+
