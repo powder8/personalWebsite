@@ -27,7 +27,7 @@ async function start(){
     const inside=document.querySelector('#embedded');
     if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.json?v=28',{credentials:'omit',redirect:'error'});
+      const res=await fetch('./archive.json?v=29',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
       data=await res.json();
     }
