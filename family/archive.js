@@ -27,7 +27,7 @@ async function start(){
     const inside=document.querySelector('#embedded');
     if(inside)data=JSON.parse(new TextDecoder().decode(bin(inside.textContent.trim())));
     else{
-      const res=await fetch('./archive.json?v=36',{credentials:'omit',redirect:'error'});
+      const res=await fetch('./archive.json?v=37',{credentials:'omit',redirect:'error'});
       if(!res.ok)throw Error('archive');
       data=await res.json();
     }
@@ -115,7 +115,7 @@ const accents={
  waves:'M13 135Q51 117 81 135T152 135T222 135T270 135M49 104H235L210 126H72ZM134 26L134 97H62ZM143 12V97H213Z'
 };
 function artwork(p){
- if(data.plates[p])return '<img loading="lazy" alt="Original printed source" src="'+data.plates[p]+'">';
+ if(data.plates[p])return '<img loading="lazy" alt="'+(p==='nike'?'Soldiers with a Hercules missile':'Original printed source')+'" src="'+data.plates[p]+'">';
  return '<svg viewBox="0 0 280 180" aria-hidden="true"><path d="'+accents[p]+'" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
 }
 function quickGallery(){
